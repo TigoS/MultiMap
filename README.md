@@ -8,6 +8,7 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NUnit](https://img.shields.io/badge/tests-NUnit%205.0.0-green)](https://nunit.org/)
 [![Test SDK](https://img.shields.io/badge/Microsoft.NET.Test.Sdk-v18.12.0-blue)](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk)
+[![FsCheck](https://img.shields.io/badge/property%20tests-FsCheck%203.6.0-6f42c1)](https://fscheck.github.io/FsCheck/)
 [![Coverage](https://img.shields.io/badge/coverage-97.25%25%20line%20%7C%2094.51%25%20branch%20%7C%2098.94%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
 [![Build](https://img.shields.io/badge/tests-9756%2F9756%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
