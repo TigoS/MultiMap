@@ -39,6 +39,9 @@ See the full Release Notes history: https://github.com/TigoS/MultiMap/blob/maste
 	<None Include="..\icons8-nuget-shadow\icons8-nuget-48.png" Link="Icons\icons8-nuget-48.png" Pack="true" PackagePath="\" Condition="Exists('..\icons8-nuget-shadow\icons8-nuget-48.png')" />
 	<None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
 	<None Include="..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\ACCESSIBILITY.md" Pack="true" PackagePath="\" />
+    <None Include="..\CONTRIBUTING.md" Pack="true" PackagePath="\" />
+    <None Include="..\SECURITY.md" Pack="true" PackagePath="\" />
 	<None Include="..\Docs\ReleaseNotes.md" Pack="true" PackagePath="\" Link="Docs\ReleaseNotes.md" />
 	<None Include="..\Docs\Benchmarks.md" Pack="true" PackagePath="\" Link="Docs\Benchmarks.md" />
 	<None Include="..\Docs\MigrationGuide.md" Pack="true" PackagePath="\" Link="Docs\MigrationGuide.md" />
