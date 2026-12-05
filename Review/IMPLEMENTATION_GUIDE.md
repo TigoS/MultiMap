@@ -124,7 +124,7 @@ public sealed class MultiMapEventSource : EventSource
 
 ---
 
-## 7. Source Generator Ideas (Future)
+## 7. Source Generator Ideas (Implemented in v3.3.0)
 
 ### 7.1 Generate Zero-Allocation Enumerators
 
@@ -165,6 +165,8 @@ public partial class SortedMultiMap<TKey, TValue>
 ```
 
 **Benefit:** Automatic IComparable support.
+
+**v3.3.0 implementation:** `ComparableGenerationAttribute` is packaged with the library and `MultiMap.SourceGenerator` is included as an analyzer. It emits `IComparable<T>` and `IComparable` methods for attributed partial types. `SortedMultiMap<TKey,TValue>` is attributed and remains allocation-conscious at runtime.
 
 **Effort:** High (6-8 hours)
 **Complexity:** High
@@ -242,7 +244,7 @@ Consider for next major version:
 
 ### Long-term (v4.0, Q4 2026)
 
-- [ ] Source generators for zero-allocation enumerators
+- [x] Source generators for zero-allocation enumerators and opt-in comparable generation
 - [ ] OpenTelemetry/Activity support
 - [ ] EventSource for performance monitoring
 - [ ] Break .NET 8 support, simplify CI matrix
@@ -267,7 +269,7 @@ MultiMap is a mature, well-designed library. The recommended improvements are pr
 
 ---
 
-**Last Updated:** 2026-11-25
+**Last Updated:** 2026-12-04
 **Status:** Ready for Implementation
 **Maintainer:** TigoS
 **Repository:** https://github.com/TigoS/MultiMap
