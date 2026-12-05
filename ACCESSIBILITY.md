@@ -73,7 +73,7 @@ Fixes are verified by the maintainer or a contributor who can reproduce the affe
 
 Accessibility is currently maintained by the repository maintainer, TigoS. Responsibilities include triaging reports, reviewing user-facing changes, documenting known barriers, and maintaining this statement.
 
-The statement should be reviewed when project structure, documentation platforms, demo applications, or support expectations materially change.
+Review this statement when project structure, documentation platforms, demo applications, or support expectations materially change.
 
 ## Supported environments
 
