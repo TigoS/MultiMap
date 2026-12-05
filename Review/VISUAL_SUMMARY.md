@@ -1,6 +1,6 @@
 # MultiMap Solution Review - Visual Summary
 
-> ✅ **State Sync (2026-11-25):** Updated for v3.2.0. Performance work now includes lightweight `Values` enumeration and the span-based `TryGetSpan` API; fresh aggregated coverage is 97.79% line / 94.29% branch / 98.95% method across 9,780 test executions.
+> ✅ **State Sync (2026-12-05):** Updated for v3.3.0. v3.3.0 adds opt-in `ComparableGenerationAttribute` source generation for `SortedMultiMap` and retains lightweight `Values` enumeration and the span-based `TryGetSpan` API; fresh aggregated coverage is 97.79% line / 94.29% branch / 98.95% method across 9,780 test executions.
 
 ## What Was Reviewed
 

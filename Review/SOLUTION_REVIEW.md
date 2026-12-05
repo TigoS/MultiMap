@@ -1,6 +1,6 @@
 # MultiMap Solution Review & Recommendations
 
-> ✅ **State Sync (2026-12-04):** The current repository now targets **.NET 11 / 10 / 9 / 8**, reports **2,445 unique tests** (**9,780 matrix executions**) with **0 failures**, and fresh aggregated Coverlet metrics of **97.79% line / 94.29% branch / 98.95% method**. v3.2.0 adds `TryGetSpan` and retains the optimized `Values` enumerator implementation.
+> ✅ **State Sync (2026-12-04):** The current repository now targets **.NET 11 / 10 / 9 / 8**, reports **2,445 unique tests** (**9,780 matrix executions**) with **0 failures**, and fresh aggregated Coverlet metrics of **97.79% line / 94.29% branch / 98.95% method**. v3.3.0 adds opt-in comparable source generation for `SortedMultiMap` and retains `TryGetSpan` and the optimized `Values` enumerator implementation.
 > 
 > ⚠️ This file still contains parts of the original January 2026 narrative; where numbers differ, the values in this sync note and `Docs/Testing.md` take precedence.
 
