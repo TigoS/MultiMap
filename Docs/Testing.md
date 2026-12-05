@@ -84,7 +84,7 @@ dotnet test --collect:"XPlat Code Coverage"
 | `Polyfills` | 1 / 1 | **100%** (1/1) | **100%** | ✅ Full |
 
 > **Notes:**
-> - Coverage from a fresh Coverlet run aggregated across **net11.0**, **net10.0**, **net9.0**, and **net8.0** (2026-11-25). Latest test run reports **2,445/2,445 tests** passing per TFM; full matrix is **9,780 total tests** across 4 TFMs with zero failures.
+> - Coverage from a fresh Coverlet run aggregated across **net11.0**, **net10.0**, **net9.0**, and **net8.0** (2026-12-04). Latest test run reports **2,445/2,445 tests** passing per TFM; full matrix is **9,780 total tests** across 4 TFMs with zero failures.
 > - `SimpleMultiMap<TKey, TValue>` ⚠️ is deprecated (`[Obsolete]` since v3.0.0). Tests are retained for regression coverage.
 > - Method coverage is **98.95% (1,504/1,520)** and branch coverage is **94.29% (4,541/4,816)** in the aggregated multi-TFM report.
 > - A small set of defensive/concurrency branches remains intentionally hard to execute in normal operation.

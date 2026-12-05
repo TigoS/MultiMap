@@ -66,11 +66,14 @@ public sealed class ComparableGenerationGenerator : IIncrementalGenerator
             source.AppendLine("        int keyCountComparison = KeyCount.CompareTo(other.KeyCount);");
             source.AppendLine("        if (keyCountComparison != 0) return keyCountComparison;");
             source.AppendLine();
+            source.AppendLine($"        var keyComparer = (_dictionary as System.Collections.Generic.SortedDictionary<{typeSymbol.TypeParameters[0].Name}, System.Collections.Generic.SortedSet<{typeSymbol.TypeParameters[1].Name}>>)?.Comparer ?? System.Collections.Generic.Comparer<{typeSymbol.TypeParameters[0].Name}>.Default;");
+            source.AppendLine($"        var valueComparer = _valueComparer ?? System.Collections.Generic.Comparer<{typeSymbol.TypeParameters[1].Name}>.Default;");
+            source.AppendLine();
             source.AppendLine("        using var leftKeys = Keys.GetEnumerator();");
             source.AppendLine("        using var rightKeys = other.Keys.GetEnumerator();");
             source.AppendLine("        while (leftKeys.MoveNext() && rightKeys.MoveNext())");
             source.AppendLine("        {");
-            source.AppendLine($"            int keyComparison = System.Collections.Generic.Comparer<{typeSymbol.TypeParameters[0].Name}>.Default.Compare(leftKeys.Current, rightKeys.Current);");
+            source.AppendLine($"            int keyComparison = keyComparer.Compare(leftKeys.Current, rightKeys.Current);");
             source.AppendLine("            if (keyComparison != 0) return keyComparison;");
             source.AppendLine();
             source.AppendLine("            var leftValues = Get(leftKeys.Current);");
@@ -80,7 +83,7 @@ public sealed class ComparableGenerationGenerator : IIncrementalGenerator
             source.AppendLine("            while (leftEnumerator.MoveNext())");
             source.AppendLine("            {");
             source.AppendLine("                if (!rightEnumerator.MoveNext()) return 1;");
-            source.AppendLine($"                int valueComparison = System.Collections.Generic.Comparer<{typeSymbol.TypeParameters[1].Name}>.Default.Compare(leftEnumerator.Current, rightEnumerator.Current);");
+            source.AppendLine("                int valueComparison = valueComparer.Compare(leftEnumerator.Current, rightEnumerator.Current);");
             source.AppendLine("                if (valueComparison != 0) return valueComparison;");
             source.AppendLine("            }");
             source.AppendLine("            if (rightEnumerator.MoveNext()) return -1;");
