@@ -9,8 +9,8 @@
 [![NUnit](https://img.shields.io/badge/tests-NUnit%205.0.0-green)](https://nunit.org/)
 [![FsCheck](https://img.shields.io/badge/property%20tests-FsCheck%203.6.0-6f42c1)](https://fscheck.github.io/FsCheck/)
 [![Test SDK](https://img.shields.io/badge/Microsoft.NET.Test.Sdk-v18.12.0-blue)](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk)
-[![Coverage](https://img.shields.io/badge/coverage-97.25%25%20line%20%7C%2094.51%25%20branch%20%7C%2098.94%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9756%2F9756%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 A **.NET** library providing various multimap implementations — collections that associate each generic key with one or more generic values.
 Includes _**list-based**_, _**set-based**_, _**sorted**_, _**concurrent**_, _**reader-writer locked**_, and _**async**_ variants with set-like extension methods.
@@ -53,8 +53,10 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 **Tests**
 
 - Added a targeted regression test (`MultiMapBaseRemoveRangeBatchingTests.RemoveRange_SortedBackingStore_GroupsBySortedComparer`) to verify grouped removals use sorted comparer semantics for compare-equal keys.
-- Ran a fresh Coverlet multi-target run across **net11.0**, **net10.0**, **net9.0**, and **net8.0**: **97.25% line** (15,054/15,480), **94.51% branch** (4,461/4,720), **98.94% method** (1,496/1,512).
-- Full test matrix now reports **2,439 tests per TFM** (**9,756 executions** total) with zero failures.
+- Added `ComparableGenerationAttribute` and a Roslyn incremental source generator that emits `IComparable<SortedMultiMap<TKey,TValue>>` and `IComparable` implementations for sorted maps.
+- Preserved allocation-conscious struct enumeration for `Values`; benchmarked it against LINQ materialization and other backing types.
+- Ran a fresh Coverlet multi-target run across **net11.0**, **net10.0**, **net9.0**, and **net8.0**: **97.79% line** (9,881/10,104), **94.29% branch** (4,541/4,816), **98.95% method** (1,504/1,520).
+- Full test matrix now reports **2,445 tests per TFM** (**9,780 executions** total) with zero failures.
 
 **Documentation**
 
