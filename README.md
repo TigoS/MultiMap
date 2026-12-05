@@ -9,8 +9,8 @@
 [![NUnit](https://img.shields.io/badge/tests-NUnit%205.0.0-green)](https://nunit.org/)
 [![Test SDK](https://img.shields.io/badge/Microsoft.NET.Test.Sdk-v18.12.0-blue)](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk)
 [![FsCheck](https://img.shields.io/badge/property%20tests-FsCheck%203.6.0-6f42c1)](https://fscheck.github.io/FsCheck/)
-[![Coverage](https://img.shields.io/badge/coverage-97.25%25%20line%20%7C%2094.51%25%20branch%20%7C%2098.94%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9756%2F9756%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 A **.NET** library providing various multimap implementations — collections that associate each generic key with one or more generic values.
 Includes _**list-based**_, _**set-based**_, _**sorted**_, _**concurrent**_, _**reader-writer locked**_, and _**async**_ variants with set-like extension methods.
@@ -62,9 +62,13 @@ A **multimap** is a collection that maps each key to one or more values — unli
 - **Value-based equality** (`Equals`/`GetHashCode`) across all 7 implementations
 - **Initial capacity constructors**: Pre-size internal dictionaries to reduce re-allocations
 - **Full XML documentation** for IntelliSense support
+- **Source-generator support**:
+  - Opt-in `ComparableGenerationAttribute` for generated `IComparable<SortedMultiMap<TKey,TValue>>` and `IComparable` implementations
+  - Incremental Roslyn analyzer packaged with the NuGet library
+  - Allocation-conscious `Values` struct enumeration
 - **Comprehensive NUnit 5 test suite**:
-  - **9,752 total tests** (2,438 per framework) running on **net11.0**, **net10.0**, **net9.0**, and **net8.0**
-  - **97.28% line coverage**, **94.56% branch coverage**, **98.94% method coverage** (fresh aggregated Coverlet metrics)
+  - **9,780 total test executions** (2,445 per framework) running on **net11.0**, **net10.0**, **net9.0**, and **net8.0**
+  - **97.79% line coverage**, **94.29% branch coverage**, **98.95% method coverage** (fresh 2026-12-04 aggregated Coverlet metrics)
   - Covers all implementations, interfaces, edge cases, boundary conditions, concurrent stress tests, cancellation-token scenarios, exception handling, and FsCheck property invariants
   - Includes BenchmarkDotNet baseline-vs-batched RemoveRange regression benchmarks for 100 and 1000 pairs
   - **High code coverage** measured with Coverlet (see [Testing](#testing) section for latest report)
@@ -79,6 +83,7 @@ For practical pitfalls and safe usage guidance, see:
 Notable constraints to keep in mind:
 
 - `SortedMultiMap<TKey, TValue>` value comparer must implement both `IComparer<TValue>` and `IEqualityComparer<TValue>`.
+- `ComparableGenerationAttribute` is opt-in source-generator metadata; consuming projects receive generated `IComparable` methods when the attribute-annotated library is referenced.
 - Concurrent count reads can be stale under active mutation.
 
 ## Project Structure
@@ -419,7 +424,7 @@ dotnet add package MultiMap
 ### Package Reference
 
 ```xml
-<PackageReference Include="MultiMap" Version="3.2.0" />
+<PackageReference Include="MultiMap" Version="3.3.0" />
 ```
 
 ## Usage
@@ -496,6 +501,8 @@ See [Testing](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md) for
 
 See [Benchmarks](https://github.com/TigoS/MultiMap/blob/master/Docs/Benchmarks.md) for the full benchmark details.
 
+For v3.3.0, the ShortRun source-generation benchmark run measured set-backed struct `Values` enumeration at **3.764 μs / 3.98 KB**, versus **10.842 μs / 7.94 KB** for LINQ materialization. `ListValues` measured **2.350 μs / 3.98 KB** and `SortedValues` **8.744 μs / 15.09 KB**.
+
 ## Implementation Selection Guide
 
 See [Implementation Selection Guide](https://github.com/TigoS/MultiMap/blob/master/Docs/ImplementationGuide.md) for implementation choice recommendations and trade-offs.
@@ -506,7 +513,7 @@ See [Migration Guide](https://github.com/TigoS/MultiMap/blob/master/Docs/Migrati
 
 ## Release Notes
 
-**Current release: 3.2.0** adds span-based `TryGetSpan` retrieval and batched `RemoveRange` processing for zero-allocation stack-buffer use cases and retains the lightweight optimized `Values` enumeration implementation.
+**Current release: 3.3.0** adds opt-in Roslyn comparable source generation for `SortedMultiMap`, retains allocation-conscious `Values` enumeration, and fixes sorted comparer semantics in batched `RemoveRange` processing.
 
 See [Release Notes](https://github.com/TigoS/MultiMap/blob/master/Docs/ReleaseNotes.md) for the full version history.
 
