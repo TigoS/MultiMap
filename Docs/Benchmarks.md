@@ -7,9 +7,10 @@
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NUnit](https://img.shields.io/badge/tests-NUnit%205.0.0-green)](https://nunit.org/)
+[![FsCheck](https://img.shields.io/badge/property%20tests-FsCheck%203.6.0-6f42c1)](https://fscheck.github.io/FsCheck/)
 [![Test SDK](https://img.shields.io/badge/Microsoft.NET.Test.Sdk-v18.12.0-blue)](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk)
-[![Coverage](https://img.shields.io/badge/coverage-97.28%25%20line%20%7C%2094.56%25%20branch%20%7C%2098.94%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9752%2F9752%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 A **.NET** library providing various multimap implementations — collections that associate each generic key with one or more generic values.
 Includes _**list-based**_, _**set-based**_, _**sorted**_, _**concurrent**_, _**reader-writer locked**_, and _**async**_ variants with set-like extension methods.
@@ -136,6 +137,20 @@ Benchmarks for the lightweight `SimpleMultiMap` (`ISimpleMultiMap` interface):
 | **Count** | < 1 ns |
 | **Equals (equal maps)** | 38,621 ns |
 | **Equals (different maps)** | < 1 ns |
+
+### Source-Generation and Values Enumeration (v3.3.0)
+
+ShortRun results on .NET 10.0.15, 13th Gen Intel Core i9-13900H:
+
+| Benchmark | Mean | Allocated | Notes |
+|---|---:|---:|---|
+| `SetValues_LinqEnumeration` | 10.842 μs | 7.94 KB | Materializes `ToArray()` before enumeration |
+| `SetValues_StructEnumeration` | 3.764 μs | 3.98 KB | Concrete struct enumerator path |
+| `ListValues_StructEnumeration` | 2.350 μs | 3.98 KB | Concrete struct enumerator path |
+| `SortedValues_StructEnumeration` | 8.744 μs | 15.09 KB | Sorted-set backing |
+| `SortedMultiMap_CompareTo` | 39.786 μs | 58.22 KB | Source-generated compare implementation |
+
+The set-backed struct enumeration is 2.88x faster and allocates 50% less than LINQ materialization in this run. Results are hardware-sensitive and should be treated as regression baselines.
 
 ### Key Takeaways
 

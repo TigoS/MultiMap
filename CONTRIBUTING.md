@@ -119,4 +119,3 @@ For accessibility barriers, follow [`ACCESSIBILITY.md`](ACCESSIBILITY.md).
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the repository's MIT License: [`LICENSE.md`](LICENSE.md).

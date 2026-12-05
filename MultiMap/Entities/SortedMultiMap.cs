@@ -1,3 +1,4 @@
+using MultiMap.Generation;
 using MultiMap.Helpers;
 using MultiMap.Interfaces;
 
@@ -47,7 +48,8 @@ namespace MultiMap.Entities;
 /// </remarks>
 /// <typeparam name="TKey">The type of keys in the multi-map. Must be non-null and implement <see cref="IComparable{TKey}"/> (required by this class for sorted key ordering).</typeparam>
 /// <typeparam name="TValue">The type of values associated with each key. Must be non-null and implement <see cref="IComparable{TValue}"/>.</typeparam>
-public sealed class SortedMultiMap<TKey, TValue> : MultiMapBase<TKey, TValue, SortedSet<TValue>>
+[ComparableGeneration]
+public sealed partial class SortedMultiMap<TKey, TValue> : MultiMapBase<TKey, TValue, SortedSet<TValue>>
     where TKey : notnull, IComparable<TKey>
     where TValue : notnull, IComparable<TValue>
 {

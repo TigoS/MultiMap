@@ -7,9 +7,10 @@
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NUnit](https://img.shields.io/badge/tests-NUnit%205.0.0-green)](https://nunit.org/)
+[![FsCheck](https://img.shields.io/badge/property%20tests-FsCheck%203.6.0-6f42c1)](https://fscheck.github.io/FsCheck/)
 [![Test SDK](https://img.shields.io/badge/Microsoft.NET.Test.Sdk-v18.12.0-blue)](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk)
-[![Coverage](https://img.shields.io/badge/coverage-97.28%25%20line%20%7C%2094.56%25%20branch%20%7C%2098.94%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9752%2F9752%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 A **.NET** library providing various multimap implementations — collections that associate each generic key with one or more generic values.
 Includes _**list-based**_, _**set-based**_, _**sorted**_, _**concurrent**_, _**reader-writer locked**_, and _**async**_ variants with set-like extension methods.
@@ -23,7 +24,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 
 ## Testing
 
-The library includes **9,752 unit-test executions** written with **NUnit 5**, running on **net11.0**, **net10.0**, **net9.0**, and **net8.0** (**2,438 per framework**)
+The library includes **9,780 unit-test executions** written with **NUnit 5**, running on **net11.0**, **net10.0**, **net9.0**, and **net8.0** (**2,445 per framework**)
 
 ```shell
 dotnet test
@@ -36,6 +37,7 @@ dotnet test
 | `ConcurrentMultiMap_UnitTests.cs` | `ConcurrentMultiMapTests`, `ConcurrentMultiMap_ConstructorAndBranchTests`, `ConcurrentMultiMap_AddRangeAndEqualsBranchTests`, `ConcurrentMultiMap_StressTests` | Lock-free concurrent implementation, constructor/branch gaps, stress |
 | `MultiMapAsync_UnitTests.cs` | `MultiMapAsyncTests`, `MultiMapAsync_GenericInterfaceEqualsTests`, `MultiMapAsync_StressTests` | Async implementation, generic-interface equality paths, stress |
 | `MultiMapBase_UnitTests.cs` | `MultiMapSetBaseTests`, `MultiMapListBaseTests`, `SortedMultiMapBaseTests`, `MultiMapBase_ExtraContractTests` | Shared base-class contract for all `MultiMapBase`-derived types |
+| `MultiMapBase_RemoveRangeBatching_UnitTests.cs` | `MultiMapBaseRemoveRangeBatchingTests` | Regression coverage for comparer-aware sorted-key grouping in batched `RemoveRange` |
 | `MultiMapBoundaryConditions_UnitTests.cs` | `MultiMapBoundaryConditionsTests`, `AdditionalBoundaryTests`, `ConcurrentMultiMap_CoverageBoostTests`, `MultiMapHelper_CoverageBoostTests`, `MultiMapAsync_EqualsNullPathTests`, `MultiMapBase_ValuesEnumerator_ExplicitCurrentTests`, `MultiMapList_ConstructorTests`, `MultiMapSet_EqualsCoverageTests`, `SortedMultiMap_EqualsCoverageTests`, `MultiMapLock_SetOperationsSelfReferenceTests`, `MultiMapAsync_StressTests`, `MultiMapAsync_EqualsAsyncForeignTests`, `ConcurrentSetPublicSurfaceTests`, `MultiMapAsync_GeneralInterfacePathTests`, `ConcurrentMultiMap_EqualsBranchTests`, `MultiMapSet_EqualsBranchTests`, `MultiMapList_EqualsBranchTests`, `SortedMultiMap_EqualsBranchTests`, `MultiMapLock_EqualsBranchTests`, `MultiMapAsync_FastPathBranchTests`, `NonEquatableConstraintTests` | Boundary conditions, coverage-gap fills, equals-branch coverage, constraint tests |
 | `MultiMapHelper_UnitTests.cs` | `MultiMapHelperTests`, `MultiMapHelperWithMultiMapSetTests`, `MultiMapHelperWithSortedMultiMapTests`, `MultiMapHelperWithConcurrentMultiMapTests`, `MultiMapHelperWithMultiMapListTests`, `MultiMapHelperWithMultiMapLockTests`, `MultiMapHelperAsyncTests`, `MultiMapHelperWithSortedMultiMapEdgeCaseTests`, `MultiMapHelperWithConcurrentMultiMapEdgeCaseTests`, `MultiMapHelperWithMultiMapListEdgeCaseTests`, `MultiMapHelperWithMultiMapLockEdgeCaseTests`, `MultiMapHelper_IMultiMapOverloadsTests`, `MultiMapHelperExtensionAsyncTests` | `MultiMapHelper` sync/async extension methods across all implementations |
 | `MultiMapList_UnitTest.cs` | `MultiMapListTests`, `MultiMapList_ConstructorAndHashTests`, `MultiMapList_CoverageTests` | List-based implementation |
@@ -44,6 +46,7 @@ dotnet test
 | `MultiMapSet_UnitTests.cs` | `MultiMapSetTests`, `MultiMapSet_ConstructorAndHashTests` | HashSet-based implementation |
 | `SimpleMultiMap_UnitTests.cs` | `SimpleMultiMapTests` ⚠️ | Deprecated (`[Obsolete]`). Tests retained for regression coverage of `SimpleMultiMap<TKey,TValue>` |
 | `SortedMultiMap_UnitTests.cs` | `SortedMultiMapTests`, `SortedMultiMap_ConstructorAndHashTests` | Sorted implementation |
+| `SourceGenerator_UnitTests.cs` | `SourceGeneratorUnitTests` | Comparable source-generation metadata, generated `IComparable` behavior, and value enumeration regression coverage |
 
 > **Note:** `SimpleMultiMapTests` is marked `[Obsolete]` alongside `SimpleMultiMap<TKey, TValue>`, which was deprecated in v3.0.0. The fixture and its 165 tests remain in the suite to maintain regression coverage while the class is still present.
 
@@ -59,9 +62,9 @@ dotnet test --collect:"XPlat Code Coverage"
 
 | Metric | Value |
 |---|---|
-| **Line coverage** | **97.28%** (15,066 / 15,488) |
-| **Branch coverage** | **94.56%** (4,471 / 4,728) |
-| **Method coverage** | **98.94%** (1,496 / 1,512) |
+| **Line coverage** | **97.79%** (9,881 / 10,104) |
+| **Branch coverage** | **94.29%** (4,541 / 4,816) |
+| **Method coverage** | **98.95%** (1,504 / 1,520) |
 
 #### Per-Class Breakdown
 
@@ -77,13 +80,13 @@ dotnet test --collect:"XPlat Code Coverage"
 | `SimpleMultiMap<TKey, TValue>` ⚠️ | 23 / 23 | **100%** (91/91) | **100%** | ✅ Full |
 | `SortedMultiMap<TKey, TValue>` | 11 / 11 | **100%** (47/47) | **100%** | ✅ Full |
 | `Guard` | 3 / 3 | **100%** (6/6) | **100%** | ✅ Full |
-| `MultiMapHelper` | 26 / 26 | 98.94% (280/283) | 98.75% | ✅ Full |
+| `MultiMapHelper` | 26 / 26 | 98.95% (280/283) | 98.75% | ✅ Full |
 | `Polyfills` | 1 / 1 | **100%** (1/1) | **100%** | ✅ Full |
 
 > **Notes:**
-> - Coverage from a fresh Coverlet run aggregated across **net11.0**, **net10.0**, **net9.0**, and **net8.0** (2026-11-25). Latest test run reports **2,438/2,438 tests** passing per TFM; full matrix is **9,752 total tests** across 4 TFMs with zero failures.
+> - Coverage from a fresh Coverlet run aggregated across **net11.0**, **net10.0**, **net9.0**, and **net8.0** (2026-12-04). Latest test run reports **2,445/2,445 tests** passing per TFM; full matrix is **9,780 total tests** across 4 TFMs with zero failures.
 > - `SimpleMultiMap<TKey, TValue>` ⚠️ is deprecated (`[Obsolete]` since v3.0.0). Tests are retained for regression coverage.
-> - Method coverage is **98.94% (1,496/1,512)** and branch coverage is **94.56% (4,471/4,728)** in the aggregated multi-TFM report.
+> - Method coverage is **98.95% (1,504/1,520)** and branch coverage is **94.29% (4,541/4,816)** in the aggregated multi-TFM report.
 > - A small set of defensive/concurrency branches remains intentionally hard to execute in normal operation.
 
 | `MultiMapSet_ConstructorAndHashTests` | 11 | Constructor overloads and `GetHashCode`/`Equals` paths for `MultiMapSet` |
@@ -124,7 +127,7 @@ dotnet test --collect:"XPlat Code Coverage"
 
 | | |
 |---|---|
-| **Total** | **2,438 tests × 4 TFMs = 9,752 executions** |
+| **Total** | **2,445 tests × 4 TFMs = 9,780 executions** |
 
 ### Test Categories
 
@@ -200,9 +203,9 @@ Each implementation is tested across the following categories:
 | `MultiMapHelperWithMultiMapListTests` | 10 | 0.5% |
 | `MultiMapHelperWithSortedMultiMapTests` | 14 | 0.6% |
 | **Helper subtotal** | **408** | **18.3%** |
-| **Total** | **2,438 × 4 TFMs** | **9,752 executions** |
+| **Total** | **2,445 × 4 TFMs** | **9,780 executions** |
 
-> **Coverage distribution:** tests target all core implementations, shared base contracts, dedicated span-based retrieval and FsCheck property-test paths, branch-gap scenarios, and set-like extension methods (sync/async), including stress and edge-case coverage. All **2,438 unique tests** run on **net11.0**, **net10.0**, **net9.0**, and **net8.0**, validating `#if NET6_0_OR_GREATER` paths across four runtime targets.
+> **Coverage distribution:** tests target all core implementations, shared base contracts, dedicated span-based retrieval and FsCheck property-test paths, branch-gap scenarios, and set-like extension methods (sync/async), including stress and edge-case coverage. All **2,445 unique tests** run on **net11.0**, **net10.0**, **net9.0**, and **net8.0**, validating `#if NET6_0_OR_GREATER` paths across four runtime targets.
 
 > **Historical context:**
 > - `ConcurrentSet<T>` was raised from 39.1% line / 0% branch to **100% / 100%** via targeted tests.

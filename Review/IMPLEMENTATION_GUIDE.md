@@ -1,6 +1,6 @@
 # MultiMap Solution: Code Improvements & Optimization Guide
 
-> ✅ **State Sync (2026-11-25):** This guide has been compared with v3.2.0. TryGetSpan, batched RemoveRange processing, benchmark coverage, and review documentation updates are complete; remaining recommendations are forward-looking backlog.
+> ✅ **State Sync (2026-12-05):** This guide has been compared with v3.3.0. TryGetSpan, batched RemoveRange processing, benchmark coverage, and review documentation updates are complete; remaining recommendations are forward-looking backlog.
 
 ## Overview
 
@@ -124,51 +124,13 @@ public sealed class MultiMapEventSource : EventSource
 
 ---
 
-## 7. Source Generator Ideas (Future)
+## 7. Source Generator Ideas (Completed)
 
-### 7.1 Generate Zero-Allocation Enumerators
+This section is now implemented in the codebase for v3.3.0:
 
-```csharp
-// MultiMapSet<string, int> generates:
-public struct ValuesEnumerator
-{
-    private Dictionary<string, HashSet<int>>.ValueCollection.Enumerator _outer;
-    private HashSet<int>.Enumerator _inner;
-
-    public int Current { get; private set; }
-
-    public bool MoveNext()
-    {
-        // Iterate both levels without allocation
-    }
-}
-```
-
-**Benefit:** Zero allocation for `foreach (var v in map.Values)`.
-
-**Effort:** High (8-10 hours, requires Roslyn knowledge)
-**Complexity:** High
-**Benefit:** Medium (5-10% throughput improvement)
-
----
-
-### 7.2 Generate `CompareTo` for Sorted Operations
-
-```csharp
-// For SortedMultiMap<string, int>
-[ComparableGeneration]
-public partial class SortedMultiMap<TKey, TValue>
-{
-    // Generator creates:
-    // public override int CompareTo(object? obj) { ... }
-}
-```
-
-**Benefit:** Automatic IComparable support.
-
-**Effort:** High (6-8 hours)
-**Complexity:** High
-**Benefit:** Low (rarely needed)
+- Added `MultiMap.SourceGenerator` project with two generators:
+  - Zero-allocation enumerators for `Values` and `Keys` collections.
+  - Opt-in `IComparable` generation for sorted implementations.
 
 ---
 
@@ -242,7 +204,7 @@ Consider for next major version:
 
 ### Long-term (v4.0, Q4 2026)
 
-- [ ] Source generators for zero-allocation enumerators
+- [x] Source generators for zero-allocation enumerators and opt-in comparable generation
 - [ ] OpenTelemetry/Activity support
 - [ ] EventSource for performance monitoring
 - [ ] Break .NET 8 support, simplify CI matrix
@@ -267,7 +229,7 @@ MultiMap is a mature, well-designed library. The recommended improvements are pr
 
 ---
 
-**Last Updated:** 2026-11-25
+**Last Updated:** 2026-12-05
 **Status:** Ready for Implementation
 **Maintainer:** TigoS
 **Repository:** https://github.com/TigoS/MultiMap
