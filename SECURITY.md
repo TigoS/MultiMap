@@ -2,11 +2,12 @@
 
 ## Supported Versions
 
-Security fixes are provided for the latest supported release line. Older release lines are evaluated case by case and may require an upgrade before a fix can be delivered.
+Security fixes are provided for the latest supported release line. We evaluate older release lines case by case, and they may require an upgrade before we can deliver a fix.
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 3.2.x   | :white_check_mark: |
+| 3.3.x   | :white_check_mark: |
+| 3.2.x   | :x:                |
 | 3.1.x   | :x:                |
 | 3.0.x   | :x:                |
 | < 3.0   | :x:                |
