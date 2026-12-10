@@ -5,8 +5,8 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
 [![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
@@ -25,6 +25,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 ## Table of Contents
 
 - [Release Notes](#release-notes)
+  - [4.0.0](#400)
   - [3.3.0](#330)
   - [3.2.0](#320)
   - [3.1.0](#310)
@@ -49,6 +50,29 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
   - [1.0.0](#100)
 
 ## Release Notes
+
+### 4.0.0
+
+**Breaking Changes**
+
+- Removed the obsolete `IReadOnlySimpleMultiMap<TKey, TValue>` and `ISimpleMultiMap<TKey, TValue>` interfaces.
+- Removed `SimpleMultiMap<TKey, TValue>`.
+- Consolidated the public synchronous hierarchy around `IReadOnlyMultiMap<TKey, TValue>` and `IMultiMap<TKey, TValue>`; all six remaining implementations and both async contracts are unchanged.
+
+**Migration**
+
+- Migrate simplified read-only references to `IReadOnlyMultiMap<TKey, TValue>` and simplified mutable references to `IMultiMap<TKey, TValue>`.
+- Replace the removed implementation with `MultiMapSet<TKey, TValue>` for unique-value semantics or `MultiMapList<TKey, TValue>` when duplicates are required.
+
+**Tests and Coverage**
+
+- Fresh Coverlet run across **net11.0**, **net10.0**, **net9.0**, and **net8.0** reports **2,278 tests per TFM** and **9,112 matrix executions**, with zero failures.
+- Aggregate coverage is **97.66% line** (2,305/2,360), **93.71% branch** (1,059/1,130), and **98.84% method** (341/345).
+
+**Documentation and Benchmarks**
+
+- Refreshed README API inventories, selection guidance, migration guidance, review status, badges, and package metadata for the four-interface/six-implementation surface.
+- Re-ran benchmark suites in separate async, lock, core, source-generation, and regression chunks; the complete results replace the previous pre-4.0 benchmark snapshot in `Docs/Benchmarks.md`.
 
 ### 3.3.0
 
