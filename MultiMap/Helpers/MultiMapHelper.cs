@@ -1,4 +1,4 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 
 namespace MultiMap.Helpers;
 
@@ -9,7 +9,7 @@ namespace MultiMap.Helpers;
 /// Methods are organized into two partial-class files by concern:
 /// <list type="bullet">
 ///   <item><description><see cref="MultiMapHelper"/> (this file) — internal hash utilities used by entity implementations.</description></item>
-///   <item><description><c>MultiMapHelper.SetOperations.cs</c> — mutating set operations: <c>Union</c>, <c>Intersect</c>, <c>ExceptWith</c>, <c>SymmetricExceptWith</c> for <see cref="Interfaces.IMultiMap{TKey,TValue}"/>, <see cref="Interfaces.ISimpleMultiMap{TKey,TValue}"/>, and <see cref="Interfaces.IMultiMapAsync{TKey,TValue}"/>.</description></item>
+///   <item><description><c>MultiMapHelper.SetOperations.cs</c> — mutating set operations: <c>Union</c>, <c>Intersect</c>, <c>ExceptWith</c>, <c>SymmetricExceptWith</c> for <see cref="Interfaces.IMultiMap{TKey,TValue}"/> and <see cref="Interfaces.IMultiMapAsync{TKey,TValue}"/>.</description></item>
 ///   <item><description><c>MultiMapHelper.QueryExtensions.cs</c> — read-only set algebra queries: <c>IsSubsetOf</c>, <c>IsSupersetOf</c>, <c>Overlaps</c>, <c>SetEquals</c> for all three families.</description></item>
 /// </list>
 /// </remarks>
