@@ -5,8 +5,8 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
 [![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
@@ -25,6 +25,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 ## Table of Contents
 
 - [Migration Guide](#migration-guide)
+  - [Upgrading to Version 4.0.0+](#upgrading-to-version-400)
   - [Upgrading to Version 3.0.0+](#upgrading-to-version-300)
   - [Upgrading to Version 2.1.0+](#upgrading-to-version-210)
   - [Upgrading to Version 2.0.1+](#upgrading-to-version-201)
@@ -35,15 +36,36 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
   
 ## Migration Guide
 
+### Upgrading to Version 4.0.0+
+
+Version 4.0.0 completes the removal of the legacy simplified API. The obsolete `IReadOnlySimpleMultiMap<TKey, TValue>` and `ISimpleMultiMap<TKey, TValue>` interfaces and the `SimpleMultiMap<TKey, TValue>` class are no longer shipped by the package. Code using them must migrate to the full synchronous contracts and one of the remaining implementations.
+
+#### Breaking changes
+
+- Replace `IReadOnlySimpleMultiMap<TKey, TValue>` with `IReadOnlyMultiMap<TKey, TValue>`.
+- Replace `ISimpleMultiMap<TKey, TValue>` with `IMultiMap<TKey, TValue>`.
+- Replace `new SimpleMultiMap<TKey, TValue>()` with `new MultiMapSet<TKey, TValue>()` when unique values are required; use `MultiMapList<TKey, TValue>` if duplicate values are intentional.
+- Add any newly required members if you maintain a custom `ISimpleMultiMap` implementation and move it to `IMultiMap`: `AddRange`, `RemoveRange`, `RemoveWhere`, `GetValuesCount`, `KeyCount`, `Keys`, `Values`, the indexer, and `GetOrAdd`/`CopyTo` members.
+
+The read/write operations common to the removed API retain their names: `Add`, `Remove`, `RemoveKey`, `Clear`, `Get`, `GetOrDefault`, `TryGet`, `TryGetSpan`, `ContainsKey`, `Contains`, `Count`, and enumeration. Set operations are available through `MultiMapHelper` for `IMultiMap<TKey, TValue>`.
+
+```csharp
+// Before 4.0.0
+ISimpleMultiMap<string, int> oldMap = new SimpleMultiMap<string, int>();
+oldMap.Add("A", 1);
+
+// 4.0.0
+IMultiMap<string, int> map = new MultiMapSet<string, int>();
+map.Add("A", 1);
+```
+
+Update the NuGet reference with `dotnet add package MultiMap --version 4.0.0`, rebuild, and resolve each compile-time type/member error by applying the replacements above. No package-wide compatibility shim remains for the removed API.
+
 ### Upgrading to Version 3.0.0+
 
-Version 3.0.0 introduces a new `IMultiMap<TKey, TValue>` interface that unifies the previous `ISimpleMultiMap<TKey, TValue>` and `IMultiMap<TKey, TValue>` interfaces. This change is **source-breaking** for any code that directly implements or references the old interfaces.
+Version 3.0.0 introduced the full `IMultiMap<TKey, TValue>` contract and deprecated the legacy simplified interfaces and implementation. New code should target `IReadOnlyMultiMap<TKey, TValue>` or `IMultiMap<TKey, TValue>` and use one of the concrete implementations that remains in 4.0.0.
 
-If you implement `ISimpleMultiMap<TKey, TValue>` or `IMultiMap<TKey, TValue>` directly, you will need to update your code to implement the new `IMultiMap<TKey, TValue>` interface instead. The new interface combines the functionality of both previous interfaces and provides a more consistent API surface.
-
-SimpleMultiMap<TKey, Tvalue> becomes obsolete and will be removed in a future version. If you are using SimpleMultiMap<TKey, TValue>, consider migrating to one of the other multimap implementations or implementing your own multimap using the new IMultiMap<TKey, TValue> interface.
-
-All other APIs introduced in v2.1.0 and earlier remain **fully backward-compatible**.
+Historical 3.x callers should complete the removals documented in the 4.0.0 section above.
 
 ### Upgrading to Version 2.1.0+
 
