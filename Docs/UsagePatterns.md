@@ -5,8 +5,8 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
 [![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
@@ -34,7 +34,7 @@ Practical sync and async usage recipes for `IMultiMap` and `IMultiMapAsync`.
   - [Async Usage](#async-usage)
     - [Advanced Async Operations](#advanced-async-operations)
   - [Set Operations](#set-operations)
-  - [SimpleMultiMap with Demo](#simplemultimap-with-demo)
+  - [MultiMapSet with Demo](#multimapset-with-demo)
 
 ## Usage Patterns
 
@@ -324,31 +324,28 @@ bool overlapsAsync = await asyncMap1.OverlapsAsync(asyncMap2);          // Check
 bool equalsAsync = await asyncMap1.SetEqualsAsync(asyncMap2);           // Check if they contain the same pairs
 ```
 
-### SimpleMultiMap with Demo
+### MultiMapSet with Demo
 
 ```csharp
 using MultiMap.Entities;
 using MultiMap.Helpers;
 
-ISimpleMultiMap<string, int> map = new SimpleMultiMap<string, int>();
+IMultiMap<string, int> map = new MultiMapSet<string, int>();
 map.Add("A", 1);
 map.Add("A", 2);
 
-var values = map.Get("A");                                      // [1, 2]
-var safe = map.GetOrDefault("missing");                         // empty
-bool tryGetA = map.TryGet("A", out var values);                 // true; values = [1, 2]
-bool tryGetMissing = map.TryGet("missing", out var values);     // false; values = empty
+var values = map.Get("A");
+var safe = map.GetOrDefault("missing");
+bool tryGetA = map.TryGet("A", out var existingValues);
+bool tryGetMissing = map.TryGet("missing", out var missingValues);
 
-// Enumerate directly — ISimpleMultiMap implements IEnumerable<KeyValuePair<TKey, TValue>>
-foreach (var kvp in map) { /* ... */ }  // replaces map.Flatten()
+foreach (var pair in map) { /* ... */ }
 
-// Set operations return the modified map
-ISimpleMultiMap<string, int> union = map.Union(otherMap);
-ISimpleMultiMap<string, int> intersection = map.Intersect(otherMap);
-ISimpleMultiMap<string, int> exceptWith = map.ExceptWith(otherMap);
-ISimpleMultiMap<string, int> symmetricExceptWith = map.SymmetricExceptWith(otherMap);
+IMultiMap<string, int> union = map.Union(otherMap);
+IMultiMap<string, int> intersection = map.Intersect(otherMap);
+IMultiMap<string, int> exceptWith = map.ExceptWith(otherMap);
+IMultiMap<string, int> symmetricExceptWith = map.SymmetricExceptWith(otherMap);
 
-// Set query operations return bool
 bool isSubsetOf = map.IsSubsetOf(otherMap);
 bool isSupersetOf = map.IsSupersetOf(otherMap);
 bool overlaps = map.Overlaps(otherMap);
