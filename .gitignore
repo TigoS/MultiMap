@@ -58,6 +58,7 @@ dlldata.c
 # Benchmark Results
 BenchmarkDotNet.Artifacts/
 BenchmarkSuite/BenchmarkDotNet.Artifacts/
+/BenchmarkResults/
 /benchmarks/
 
 # Test and coverage artifacts (repository-specific)
