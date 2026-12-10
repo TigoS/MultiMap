@@ -498,8 +498,5 @@ public abstract partial class MultiMapBase<TKey, TValue, TCollection>(IDictionar
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <inheritdoc/>
-    public bool Equals(IReadOnlySimpleMultiMap<TKey, TValue>? other) => Equals(other as IReadOnlyMultiMap<TKey, TValue>);
-
-    /// <inheritdoc/>
     public abstract bool Equals(IReadOnlyMultiMap<TKey, TValue>? other);
 }
