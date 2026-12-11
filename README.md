@@ -5,8 +5,8 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
 [![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
@@ -52,12 +52,12 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 
 ## Overview
 
-A **multimap** is a collection that maps each key to one or more values — unlike a standard `Dictionary<TKey, TValue>`, which allows only one value per key. This library provides **7 ready-to-use implementations** behind **6 interfaces** (3 mutable + 3 read-only), so you can choose the right trade-off between uniqueness, ordering, thread-safety, and async support for your scenario. It also ships with **set-like extension methods** (`Union`, `Intersect`, `ExceptWith`, `SymmetricExceptWith`) and **set algebra query methods** (`IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `SetEquals`) that work across all implementations.
+A **multimap** maps each key to one or more values, unlike a standard `Dictionary<TKey, TValue>`. The 4.0.0 library provides **6 ready-to-use implementations** behind **4 interfaces** (2 mutable + 2 read-only), so you can choose the appropriate trade-off between uniqueness, ordering, thread-safety, and async support. It also provides set-like mutation and query extension methods for the full synchronous and asynchronous contracts.
 
 ## Features
 
-- **7 multimap implementations** covering a wide range of use cases
-- **6 interfaces** (3 read-only + 3 mutable): `IReadOnlySimpleMultiMap`, `IReadOnlyMultiMap`, `IReadOnlyMultiMapAsync`, `ISimpleMultiMap`, `IMultiMap`, `IMultiMapAsync` 
+- **6 multimap implementations** covering list-, set-, sorted-, concurrent-, lock-, and async-based scenarios
+- **4 interfaces**: `IReadOnlyMultiMap`, `IMultiMap`, `IReadOnlyMultiMapAsync`, and `IMultiMapAsync`
 - **Multi-target**: .NET 11, .NET 10, .NET 9, and .NET 8
 - **Set-like extension methods**: `Union`, `Intersect`, `ExceptWith`, `SymmetricExceptWith`
 - **Set algebra query methods**: `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `SetEquals`
@@ -65,7 +65,7 @@ A **multimap** is a collection that maps each key to one or more values — unli
 - **Thread-safe variants**: fully lock-free (`ConcurrentMultiMap`), reader-writer locked (`MultiMapLock`), and async-safe (`MultiMapAsync`)
 - **Dispose safety**: `MultiMapLock` and `MultiMapAsync` throw `ObjectDisposedException` after disposal
 - **Custom value comparers**: `IEqualityComparer<TValue>` constructor overloads on all `HashSet`-based implementations
-- **Value-based equality** (`Equals`/`GetHashCode`) across all 7 implementations
+- **Value-based equality** (`Equals`/`GetHashCode`) across all 6 implementations
 - **Initial capacity constructors**: Pre-size internal dictionaries to reduce re-allocations
 - **Full XML documentation** for IntelliSense support
 - **Source-generator support**:
@@ -73,18 +73,18 @@ A **multimap** is a collection that maps each key to one or more values — unli
   - Incremental Roslyn analyzer packaged with the NuGet library
   - Allocation-conscious `Values` struct enumeration
 - **Comprehensive NUnit 5 test suite**:
-  - **9,780 total test executions** (2,445 per framework) running on **net11.0**, **net10.0**, **net9.0**, and **net8.0**
-  - **97.79% line coverage**, **94.29% branch coverage**, **98.95% method coverage** (fresh 2026-12-04 aggregated Coverlet metrics)
+  - **9,112 total test executions** (2,278 per framework) running on **net11.0**, **net10.0**, **net9.0**, and **net8.0**
+  - **97.66% line coverage**, **93.71% branch coverage**, **98.84% method coverage** (fresh 2026-12-10 Coverlet metrics)
   - Covers all implementations, interfaces, edge cases, boundary conditions, concurrent stress tests, cancellation-token scenarios, exception handling, and FsCheck property invariants
   - Includes BenchmarkDotNet baseline-vs-batched RemoveRange regression benchmarks for 100 and 1000 pairs
-  - **High code coverage** measured with Coverlet (see [Testing](#testing) section for latest report)
+  - **High code coverage** measured with Coverlet (see [📄 Testing](#testing) for the latest report)
 
 ## Known Limitations
 
 For practical pitfalls and safe usage guidance, see:
 
-- [Common Mistakes](https://github.com/TigoS/MultiMap/blob/master/Docs/CommonMistakes.md)
-- [ADRs](https://github.com/TigoS/MultiMap/blob/master/Docs/ADRs/ADR_README.md)
+- [📄 Common Mistakes](https://github.com/TigoS/MultiMap/blob/master/Docs/CommonMistakes.md)
+- [📄 ADRs](https://github.com/TigoS/MultiMap/blob/master/Docs/ADRs/ADR_README.md)
 
 Notable constraints to keep in mind:
 
@@ -98,12 +98,10 @@ Notable constraints to keep in mind:
 MultiMap/
 ├── MultiMap/                                 # Core library (NuGet package)
 │   ├── Interfaces/
-│   │   ├── IReadOnlySimpleMultiMap.cs        # Base read-only interface
-│   │   ├── IReadOnlyMultiMap.cs              # Extended read-only interface
-│   │   ├── IReadOnlyMultiMapAsync.cs         # Async read-only with cancellation support
-│   │   ├── ISimpleMultiMap.cs                # Simplified (extends IReadOnlySimpleMultiMap)
-│   │   ├── IMultiMap.cs                      # Synchronous multimap (extends IReadOnlyMultiMap)
-│   │   └── IMultiMapAsync.cs                 # Async multimap (extends IReadOnlyMultiMapAsync)
+│   │   ├── IReadOnlyMultiMap.cs              # Synchronous read-only contract
+│   │   ├── IReadOnlyMultiMapAsync.cs         # Async read-only contract with cancellation
+│   │   ├── IMultiMap.cs                      # Synchronous mutable contract
+│   │   └── IMultiMapAsync.cs                 # Async mutable contract
 │   ├── Entities/
 │   │   ├── MultiMapBase.cs                   # Abstract dictionary-backed base for MultiMapList/Set/Sorted/Concurrent
 │   │   ├── MultiMapBase.ValuesCollection.cs  # Nested ValuesCollection enumerator (partial)
@@ -121,16 +119,15 @@ MultiMap/
 │   │   ├── MultiMapAsync.Read.cs             # Async read API surface (partial)
 │   │   ├── MultiMapAsync.Write.cs            # Async write + set-operation API surface (partial)
 │   │   ├── MultiMapAsync.Enumeration.cs      # Async/sync enumeration + equality members (partial)
-│   │   ├── MultiMapAsync.SetOperations.cs    # Async set-algebra query members (partial)
-│   │   └── SimpleMultiMap.cs                 # Lightweight ISimpleMultiMap impl [Obsolete — will be removed in v4.0.0; migrate to MultiMapSet]
+│   │   └── MultiMapAsync.SetOperations.cs    # Async set-algebra query members (partial)
 │   └── Helpers/
 │       ├── Guard.cs                          # Internal argument-validation helpers: `NotNullMessage` (custom-message null check), `NotNullReturn` (null-check + return for ctor chaining); simple null checks use inline `ArgumentNullException.ThrowIfNull`
 │       ├── Polyfills.cs                      # Single home for all version-gated conditionals (HashSet<T>.AsReadOnly on .NET 10+)
 │       ├── AsyncReaderWriterLock.cs          # Internal readers-writer semaphore helper used by MultiMapAsync
 │       ├── MultiMapEqualityHelper.cs         # Internal shared equality comparison helper for multimap implementations
 │       ├── MultiMapHelper.cs                 # Partial — class doc + internal hash utilities (Scramble, ComputeUnorderedHash)
-│       ├── MultiMapHelper.SetOperations.cs   # Partial — Union, Intersect, ExceptWith, SymmetricExceptWith (IMultiMap / ISimpleMultiMap / IMultiMapAsync)
-│       └── MultiMapHelper.QueryExtensions.cs # Partial — IsSubsetOf, IsSupersetOf, Overlaps, SetEquals (IMultiMap / ISimpleMultiMap / IMultiMapAsync)
+│       ├── MultiMapHelper.SetOperations.cs   # Partial — Union, Intersect, ExceptWith, SymmetricExceptWith (sync/async)
+│       └── MultiMapHelper.QueryExtensions.cs # Partial — IsSubsetOf, IsSupersetOf, Overlaps, SetEquals (sync/async)
 ├── MultiMap.Tests/                           # Unit tests (NUnit 5, multi-targeted: net11.0, net10.0, net9.0, and net8.0)
 ├── MultiMap.Demo/                            # Console demo application
 │   ├── Program.cs                            # Demo entry point
@@ -142,61 +139,24 @@ MultiMap/
 
 ### Interface Hierarchy
 
-The library follows a hierarchical interface design with three parallel families:
-
-**Read-Only Interfaces:**
-- `IReadOnlySimpleMultiMap<TKey, TValue>` — Base read-only interface with `Get`, `GetOrDefault`, `TryGet`, `TryGetSpan`, `ContainsKey`, and `Contains`
-- `IReadOnlyMultiMap<TKey, TValue>` — Extends `IReadOnlySimpleMultiMap` with `Count`, `KeyCount`, `Keys`, `Values`, `GetValuesCount`, `this[key]`, and typed enumeration
-- `IReadOnlyMultiMapAsync<TKey, TValue>` — Async read-only with async `Get`-s, `Contains`-es, `Count`-s, `Keys`/`Values` accessors, and async enumeration
-
-**Mutable Interfaces:**
-- `ISimpleMultiMap<TKey, TValue>` — Extends `IReadOnlySimpleMultiMap` with `Add`, `Remove`, and `RemoveKey` (returns `bool`)
-- `IMultiMap<TKey, TValue>` — Extends both `IReadOnlyMultiMap<TKey, TValue>` and `ISimpleMultiMap<TKey, TValue>` with `AddRange`, `RemoveRange`, `RemoveWhere`, and `Clear`
-- `IMultiMapAsync<TKey, TValue>` — Extends `IReadOnlyMultiMapAsync` with async mutations (`Add`/`Remove`), `ClearAsync`, and async equality helpers (`EqualsAsync` overloads)
-
-### `IReadOnlySimpleMultiMap<TKey, TValue>`
-
-The base read-only interface. Extends `IEnumerable<KeyValuePair<TKey, TValue>>` and `IReadOnlyCollection<KeyValuePair<TKey,TValue>>`.
-
-| Method | Returns | Description |
-|---|---|---|
-| `Get(key)` | `IEnumerable<TValue>` | Returns values; throws `KeyNotFoundException` if not found |
-| `GetOrDefault(key)` | `IEnumerable<TValue>` | Returns values or empty if not found |
-| `TryGet(key, out values)` | `bool` | Attempts to retrieve values; returns `true` if key exists |
-| `TryGetSpan(key, buffer, out count)` | `bool` | Copies up to `buffer.Length` values into a caller-provided span; reports copied count |
-| `ContainsKey(key)` | `bool` | Checks if a key exists |
-| `Contains(key, value)` | `bool` | Checks if a specific key-value pair exists |
-| `Count` | `int` | Gets the total number of key-value pairs (from `IReadOnlyCollection<KeyValuePair<TKey,TValue>>`) |
-
-### `ISimpleMultiMap<TKey, TValue>`
-
-A simplified multimap interface. Extends `IReadOnlySimpleMultiMap<TKey, TValue>`.
-
-| Method | Returns | Description |
-|---|---|---|
-| `Add(key, value)` | `bool` | Adds a key-value pair; returns `false` if already present |
-| `Remove(key, value)` | `bool` | Removes a specific pair; returns `true` if removed |
-| `RemoveKey(key)` | `bool` | Removes all values for a key; returns `true` when the key existed |
-| `Clear()` | `void` | Removes all entries |
-
-> **Migration note:** legacy `ISimpleMultiMap.Clear(TKey)`/void patterns were removed; use `RemoveKey(TKey)` and consume its `bool` result.
-
-**Inherited from `IReadOnlySimpleMultiMap`:** `Get`, `GetOrDefault`, `TryGet`, `TryGetSpan`, `ContainsKey`, `Contains`, `Count`
+The synchronous pair is `IReadOnlyMultiMap<TKey, TValue> → IMultiMap<TKey, TValue>`; the asynchronous pair is `IReadOnlyMultiMapAsync<TKey, TValue> → IMultiMapAsync<TKey, TValue>`. The read-only interfaces define retrieval, enumeration, counts, containment, and equality contracts; the mutable interfaces add add/remove, range, set, and clear operations.
 
 ### `IReadOnlyMultiMap<TKey, TValue>`
 
-Extended read-only interface. Extends `IReadOnlySimpleMultiMap<TKey, TValue>`.
+The synchronous read-only contract extends `IEnumerable<KeyValuePair<TKey, TValue>>`, `IReadOnlyCollection<KeyValuePair<TKey, TValue>>`, and typed equality.
 
 | Member | Returns | Description |
 |---|---|---|
-| `KeyCount` | `int` | Gets the number of unique keys |
-| `Keys` | `IEnumerable<TKey>` | Gets all keys |
-| `Values` | `IEnumerable<TValue>` | Gets all values across all keys |
-| `GetValuesCount(key)` | `int` | Gets count of values for a key (0 if missing) |
-| `this[key]` | `IEnumerable<TValue>` | Indexer — convenient value access by key |
-| `GetEnumerator()` | `IEnumerator<KeyValuePair>` | Enumerates all key-value pairs |
-
-**Inherited from `IReadOnlySimpleMultiMap`:** `Get`, `GetOrDefault`, `TryGet`, `TryGetSpan`, `ContainsKey`, `Contains`, `Count`
+| `Get(key)` | `IEnumerable<TValue>` | Returns values or throws `KeyNotFoundException` |
+| `GetOrDefault(key)` | `IEnumerable<TValue>` | Returns values or an empty collection |
+| `TryGet(key, out values)` | `bool` | Attempts to retrieve values |
+| `TryGetSpan(key, buffer, out count)` | `bool` | Copies values into a caller-provided span |
+| `ContainsKey(key)` / `Contains(key, value)` | `bool` | Tests key or pair membership |
+| `Count` / `KeyCount` | `int` | Gets pair and unique-key counts |
+| `Keys` / `Values` | `IEnumerable<T>` | Enumerates keys or all values |
+| `GetValuesCount(key)` | `int` | Gets the number of values for a key |
+| `this[key]` | `IEnumerable<TValue>` | Provides indexed retrieval |
+| `Equals(other)` | `bool` | Compares map contents using configured comparer semantics |
 
 ### `IMultiMap<TKey, TValue>`
 
@@ -306,25 +266,16 @@ Implements `IMultiMap` and `IDisposable`. Uses `ReaderWriterLockSlim` to allow c
 
 Implements `IMultiMapAsync`, `IDisposable`, and `IAsyncDisposable`.
 
-> **Locking protocol:** Two `SemaphoreSlim(1,1)` instances implement a custom readers-writer protocol with **reader preference** (writers can starve under sustained reader pressure; see ADR-001). `_writeLock` is held exclusively by every mutating operation **and** by the *first* reader for as long as any reader is active. `_readerLock` guards the `_activeReaders` counter and is held only for the brief increment/decrement critical section. Key invariants: (1) a writer blocks until `_activeReaders` reaches 0 and `_writeLock` is released by the last reader; (2) the first reader blocks if a writer currently holds `_writeLock`; (3) every operation has a non-blocking fast path (`Wait(0)`) that avoids a heap-allocated continuation when there is no contention.
+> **Locking protocol:** Two `SemaphoreSlim(1,1)` instances implement a custom readers-writer protocol with **reader preference** (writers can starve under sustained reader pressure; see 📄 [ADR-001](https://github.com/TigoS/MultiMap/blob/master/Docs/ADRs/ADR-001.md)). `_writeLock` is held exclusively by every mutating operation **and** by the *first* reader for as long as any reader is active. `_readerLock` guards the `_activeReaders` counter and is held only for the brief increment/decrement critical section. Key invariants: (1) a writer blocks until `_activeReaders` reaches 0 and `_writeLock` is released by the last reader; (2) the first reader blocks if a writer currently holds `_writeLock`; (3) every operation has a non-blocking fast path (`Wait(0)`) that avoids a heap-allocated continuation when there is no contention.
 
 > **Note:** The primary constructor is `MultiMapAsync(int capacity, IEqualityComparer<TKey>? keyComparer, IEqualityComparer<TValue>? valueComparer)`; all other constructor overloads delegate to it.
 
 **Constructors:** `()`, `(IEqualityComparer<TKey>? keyComparer)`, `(IEqualityComparer<TValue>? valueComparer)`, `(int capacity)`, `(int capacity, IEqualityComparer<TKey>? keyComparer)`, `(int capacity, IEqualityComparer<TValue>? valueComparer)`, `(int capacity, IEqualityComparer<TKey>? keyComparer, IEqualityComparer<TValue>? valueComparer)`, `(MultiMapOptions<TKey, TValue> options)`
 
-### `SimpleMultiMap<TKey, TValue>` — Lightweight ⚠️ Deprecated
-
-> **Deprecated** — `SimpleMultiMap<TKey, TValue>` is marked `[Obsolete]` and may be removed in a future major version. Use [`MultiMapSet<TKey, TValue>`](#multimapsettkey-tvalue--set-based) instead; it provides the same set-based, no-duplicate semantics while implementing the richer `IMultiMap` contract (including `AddRange`, `RemoveRange`, `RemoveWhere`, `KeyCount`, and all extension methods).
-
-Implements `ISimpleMultiMap`. A lightweight, standalone multimap with a simplified API, including allocation-conscious `TryGetSpan` retrieval. Provides typed `Equals(IReadOnlySimpleMultiMap<TKey, TValue>?)` comparing total pair count then per-key value-set contents.
-
-**Constructors:**
-
 ## Comparison Table
 
 | Implementation | Interface | Thread-Safe | Duplicates | Ordered | Count Complexity |
 |---|---|---|---|---|---|
-| `SimpleMultiMap` | `ISimpleMultiMap` | ❌ No | ❌ No | ❌ No | O(1) |
 | `MultiMapList` | `IMultiMap` | ❌ No | ✅ Yes | ❌ No | O(1) |
 | `MultiMapSet` | `IMultiMap` | ❌ No | ❌ No | ❌ No | O(1) |
 | `SortedMultiMap` | `IMultiMap` | ❌ No | ❌ No | ✅ Yes | O(1) |
@@ -336,7 +287,6 @@ Implements `ISimpleMultiMap`. A lightweight, standalone multimap with a simplifi
 
 | Implementation | Outer Structure | Inner Structure | Notes |
 |---|---|---|---|
-| `SimpleMultiMap` | `Dictionary<TKey, HashSet<TValue>>` | `HashSet<TValue>` | Simplified API surface |
 | `MultiMapList` | `Dictionary<TKey, List<TValue>>` | `List<TValue>` | O(1) amortized add; allows duplicate values |
 | `MultiMapSet` | `Dictionary<TKey, HashSet<TValue>>` | `HashSet<TValue>` | O(1) add/contains; enforces unique values |
 | `SortedMultiMap` | `SortedDictionary<TKey, SortedSet<TValue>>` | `SortedSet<TValue>` | O(log n) operations; keys & values sorted |
@@ -346,72 +296,59 @@ Implements `ISimpleMultiMap`. A lightweight, standalone multimap with a simplifi
 
 ### API Behavior Differences
 
-| Behavior | `IMultiMap` | `IMultiMapAsync` | `ISimpleMultiMap` |
-|---|---|---|---|
-| **Interface Hierarchy** | ✅ Extends `IReadOnlyMultiMap` → `IReadOnlySimpleMultiMap` | ✅ Extends `IReadOnlyMultiMapAsync` | ✅ Extends `IReadOnlySimpleMultiMap` |
-| **Get (missing key)** | ✅ `Get` throws `KeyNotFoundException`; `GetOrDefault` returns empty | ✅ `GetAsync` throws `KeyNotFoundException`; `GetOrDefaultAsync` returns empty | ✅ `Get` throws `KeyNotFoundException`; `GetOrDefault` returns empty |
-| **TryGet (missing key)** | ✅ `TryGet` returns `false` with empty collection | ✅ `TryGetAsync` returns `(false, empty)` tuple | ✅ `TryGet` returns `false` with empty collection |
-| **TryGetSpan** | ✅ Copies values into a caller-provided span; synchronous implementations | ❌ Not applicable to async interface; use `TryGetAsync` | ✅ Copies values into a caller-provided span |
-| **KeyCount property** | ✅ `KeyCount` property (number of unique keys) | ✅ `GetKeyCountAsync()` method | ❌ Not available |
-| **Add (duplicate)** | ✅ Returns `false` | ✅ Returns `false` (via `ValueTask<bool>`) | ✅ Returns `false` |
-| **AddRange** | ✅ `AddRange(key, values)` and `AddRange(items)` | ✅ `AddRangeAsync(key, values)` and `AddRangeAsync(items)` | ❌ Not available |
-| **Remove return type** | ✅ `bool` | ✅ `ValueTask<bool>` | ✅ `bool` |
-| **RemoveRange** | ✅ `RemoveRange(items)` returns `int` | ✅ `RemoveRangeAsync(items)` returns `ValueTask<int>` | ❌ Not available |
-| **RemoveWhere** | ✅ `RemoveWhere(key, predicate)` returns `int` | ✅ `RemoveWhereAsync(key, predicate)` returns `ValueTask<int>` | ❌ Not available |
-| **GetValuesCount** | ✅ `GetValuesCount(key)` returns `int` | ✅ `GetValuesCountAsync(key)` returns `ValueTask<int>` | ❌ Not available |
-| **Enumeration** | ✅ `IEnumerable<KeyValuePair>` | ✅ `IAsyncEnumerable<KeyValuePair>` | ✅ `IEnumerable<KeyValuePair>` |
-| **Disposable** | ⚠️ Only `MultiMapLock` | ✅ Yes (`IAsyncDisposable` + `IDisposable`) | ❌ No |
-| **CancellationToken** | ❌ No | ✅ Yes (all methods) | ❌ No |
-
-### When to Use Which Implementation
-
-| Use Case | Recommended Implementation | Reason |
+| Behavior | `IMultiMap` | `IMultiMapAsync` |
 |---|---|---|
-| ~~Minimal API, quick prototyping~~ (**deprecated**) | ~~`SimpleMultiMap`~~ → `MultiMapSet` | `SimpleMultiMap` is obsolete; `MultiMapSet` covers the same use case with a richer API |
-| General purpose, unique values | `MultiMapSet` | Fast O(1) lookups with uniqueness guarantee |
-| Duplicate values needed | `MultiMapList` | Only implementation allowing duplicate values per key |
-| Sorted enumeration / range queries | `SortedMultiMap` | Maintains key and value ordering |
-| High-concurrency, many threads | `ConcurrentMultiMap` | Fully lock-free via nested `ConcurrentDictionary`; no contention under concurrent reads/writes |
-| Read-heavy, occasional writes | `MultiMapLock` | RW lock allows concurrent readers |
-| Async / I/O-bound code | `MultiMapAsync` | `SemaphoreSlim` works with `async`/`await` |
+| **Read-only parent** | ✅ `IReadOnlyMultiMap` | ✅ `IReadOnlyMultiMapAsync` |
+| **Missing key** | ✅ `Get` throws; `GetOrDefault` returns empty | ✅ `GetAsync` throws; `GetOrDefaultAsync` returns empty |
+| **TryGet** | ✅ `bool` plus `out` values | ✅ `(bool found, IEnumerable<TValue> values)` |
+| **TryGetSpan** | ✅ Available | ❌ Not applicable; use `TryGetAsync` |
+| **Counts** | ✅ `Count`, `KeyCount`, `GetValuesCount` | ✅ Async count and key/value-count methods |
+| **Bulk operations** | ✅ `AddRange`, `RemoveRange`, `RemoveWhere` | ✅ Async equivalents returning `ValueTask<int>` |
+| **Enumeration** | ✅ `IEnumerable<KeyValuePair<TKey,TValue>>` | ✅ `IAsyncEnumerable<KeyValuePair<TKey,TValue>>` |
+| **CancellationToken** | ⚠️ Only `MultiMapLock` cancellable overloads | ✅ All operations |
+| **Disposal** | ⚠️ `MultiMapLock` only | ✅ `IDisposable` and `IAsyncDisposable` |
+
+### Choosing the Right Implementation
+
+| Scenario | Recommended Implementation | Use Case | Reason |
+|---|---|---|---|
+| Single-threaded + unique values | `MultiMapSet` | General purpose, unique values | Fast O(1) lookups with uniqueness guarantee |
+| Single-threaded + duplicates OK | `MultiMapList` (fastest) | Duplicate values needed | Only implementation allowing duplicate values per key |
+| Single-threaded + sorted values | `SortedMultiMap` | Sorted enumeration / range queries | Maintains key and value ordering |
+| Multi-threaded + lock-free | `ConcurrentMultiMap` | High-concurrency, many threads | Fully lock-free via nested `ConcurrentDictionary`; no contention under concurrent reads/writes |
+| Multi-threaded + reader-heavy | `MultiMapLock` | Read-heavy, occasional writes | RW lock allows concurrent readers |
+| Async workloads | `MultiMapAsync` | Async / I/O-bound code | `SemaphoreSlim` works with `async`/`await` |
 
 ### Performance Comparison (5,000 pairs)
 
-| Implementation | Add | Get (100 keys) | Contains | Count | Relative Add Speed |
-|---|---|---|---|---|---|
-| `MultiMapList` | 46,949 ns | 9,157 ns | 35 ns | < 1 ns | **1.0x** (baseline) |
-| `SimpleMultiMap` | 81,557 ns | 12,013 ns | 5 ns | < 1 ns | 1.7x |
-| `MultiMapSet` | 81,379 ns | 12,909 ns | 41 ns | < 1 ns | 1.7x |
-| `MultiMapLock` | 123,190 ns | 12,439 ns | 15 ns | 11 ns | 2.6x |
-| `MultiMapAsync` | 185,584 ns | 18,283 ns | 82 ns | 80 ns | 4.0x |
-| `ConcurrentMultiMap` | 202,077 ns | 54,536 ns | 186 ns | < 1 ns | 4.3x |
-| `SortedMultiMap` | 845,301 ns | 37,745 ns | 34 ns | < 1 ns | 18.0x |
+| Implementation | Add | Get (100 keys) | Contains | Count | Relative Add Speed | Overall Performance |
+|---|---:|---:|---:|---:|---:|:---|
+| `MultiMapList` | 40.22 µs | 8.46 µs | 37.01 ns | 0.01 ns | **1.0x** (baseline) | ⚡⚡⚡⚡⚡ |
+| `MultiMapSet` | 66.35 µs | 9.11 µs | 44.28 ns | 0.03 ns | 1.65x | ⚡⚡⚡⚡ |
+| `MultiMapLock` | 127.78 µs | 13.05 µs | 14.90 ns | 10.89 ns | 3.18x | ⚡⚡⚡ |
+| `ConcurrentMultiMap` | 215.33 µs | 65.79 µs | 201.92 ns | 0.02 ns | 5.35x | ⚡⚡ |
+| `MultiMapAsync` | 231.30 µs | 20.15 µs | 95.51 ns | 88.84 ns | 5.75x | ⚡⚡ |
+| `SortedMultiMap` | 790.53 µs | 36.46 µs | 31.63 ns | 0.01 ns | 19.65x | ⚡ |
 
-> **Note:** Performance data from BenchmarkDotNet (latest run on .NET 10.0.8 / SDK 10.0.300). See [Benchmarks](#benchmarks) for full details.
+> **Note:** Fresh BenchmarkDotNet ShortRun data from .NET 10.0.16. See [📄 Benchmarks](https://github.com/TigoS/MultiMap/blob/master/Docs/Benchmarks.md) for the full structure and metrics.
 
 ## Extension Methods
 
-For all 3 interface families, `MultiMapHelper` (split across three partial-class files) provides:
+`MultiMapHelper` provides two extension families for the synchronous and asynchronous contracts:
 
-1. **Set-like operations as extension methods:**
+1. **Set-like operations:**
 
-| Family | Methods | Current signatures |
-|---|---|---|
-| `ISimpleMultiMap<TKey, TValue>` | `Union`, `Intersect`, `ExceptWith`, `SymmetricExceptWith` | `this ISimpleMultiMap<TKey,TValue> target, ISimpleMultiMap<TKey,TValue> other` → returns `ISimpleMultiMap<TKey,TValue>` |
-| `IMultiMap<TKey, TValue>` | `Union`, `Intersect`, `ExceptWith`, `SymmetricExceptWith` | `this IMultiMap<TKey,TValue> target, IReadOnlyMultiMap<TKey,TValue> other` → returns `IMultiMap<TKey,TValue>` |
-| `IMultiMapAsync<TKey, TValue>` | `UnionAsync`, `IntersectAsync`, `ExceptWithAsync`, `SymmetricExceptWithAsync` | `this IMultiMapAsync<TKey,TValue> target, IReadOnlyMultiMapAsync<TKey,TValue> other, CancellationToken cancellationToken = default` → returns `Task` |
+| Contract | Methods |
+|---|---|
+| `IMultiMap<TKey, TValue>` | `Union`, `Intersect`, `ExceptWith`, `SymmetricExceptWith` |
+| `IMultiMapAsync<TKey, TValue>` | `UnionAsync`, `IntersectAsync`, `ExceptWithAsync`, `SymmetricExceptWithAsync` |
 
-These signatures mutate and return the sync target map for fluent usage, while async extensions complete via `Task` and support `CancellationToken`.
+2. **Set algebra queries:**
 
-2. **Set algebra query operations as extension methods:**
-
-| Family | Methods | Current signatures |
-|---|---|---|
-| `ISimpleMultiMap<TKey, TValue>` | `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `SetEquals` | `this ISimpleMultiMap<TKey,TValue> target, ISimpleMultiMap<TKey,TValue> other` → returns `bool` |
-| `IMultiMap<TKey, TValue>` | `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `SetEquals` | `this IMultiMap<TKey,TValue> target, IMultiMap<TKey,TValue> other` → returns `bool` |
-| `IMultiMapAsync<TKey, TValue>` | `IsSubsetOfAsync`, `IsSupersetOfAsync`, `OverlapsAsync`, `SetEqualsAsync` | `this IMultiMapAsync<TKey,TValue> target, IMultiMapAsync<TKey,TValue> other, CancellationToken cancellationToken = default` → returns `Task<bool>` |
-
-These signatures return `bool`, while async extensions complete via `Task<bool>` and support `CancellationToken`.
+| Contract | Methods |
+|---|---|
+| `IMultiMap<TKey, TValue>` | `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `SetEquals` |
+| `IMultiMapAsync<TKey, TValue>` | `IsSubsetOfAsync`, `IsSupersetOfAsync`, `OverlapsAsync`, `SetEqualsAsync` |
 
 > **Note:** When used with concurrent implementations, these methods are **not atomic**. Individual operations are thread-safe, but the overall result may reflect interleaved concurrent modifications. No structural corruption or count drift will occur.
 
@@ -430,12 +367,12 @@ dotnet add package MultiMap
 ### Package Reference
 
 ```xml
-<PackageReference Include="MultiMap" Version="3.3.0" />
+<PackageReference Include="MultiMap" Version="4.0.0" />
 ```
 
 ## Usage
 
-Use this page for quick-start examples, and see [Usage Patterns](https://github.com/TigoS/MultiMap/blob/master/Docs/UsagePatterns.md) for full scenario-driven samples.
+Use this page for quick-start examples, and see [📄 Usage Patterns](https://github.com/TigoS/MultiMap/blob/master/Docs/UsagePatterns.md) for full scenario-driven samples.
 
 ### Basic Usage with `IMultiMap`
 
@@ -469,7 +406,7 @@ var values = await map.GetOrDefaultAsync("key");
 
 ### Demo Console Output
 
-The `MultiMap.Demo` console project demonstrates set operations (`Union`, `Intersect`, `ExceptWith`, `SymmetricExceptWith`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `SetEquals`) on `ISimpleMultiMap` instances and prints their results to the console.
+The `MultiMap.Demo` console project demonstrates set operations (`Union`, `Intersect`, `ExceptWith`, `SymmetricExceptWith`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `SetEquals`) on `IMultiMap` instances and prints their results to the console.
 
 Run it with:
 
@@ -489,45 +426,43 @@ The process blocks on `Console.ReadLine()` until you press **Enter**.
 
 ## Usage Patterns
 
-See [Usage Patterns](https://github.com/TigoS/MultiMap/blob/master/Docs/UsagePatterns.md) for full sync/async usage recipes, retrieval patterns, bulk operations, set operations, and `GetOrAdd`/`CopyTo` examples.
+See [📄 Usage Patterns](https://github.com/TigoS/MultiMap/blob/master/Docs/UsagePatterns.md) for full sync/async usage recipes, retrieval patterns, bulk operations, set operations, and `GetOrAdd`/`CopyTo` examples.
 
 ## Common Mistakes
 
-See [Common Mistakes](https://github.com/TigoS/MultiMap/blob/master/Docs/CommonMistakes.md) for frequent pitfalls and safe alternatives.
+See [📄 Common Mistakes](https://github.com/TigoS/MultiMap/blob/master/Docs/CommonMistakes.md) for frequent pitfalls and safe alternatives.
 
 ## Architecture Decision Records (ADRs)
 
-See [ADRs](https://github.com/TigoS/MultiMap/blob/master/Docs/ADRs/ADR_README.md) for design rationale and trade-off records.
+See [📄 ADRs](https://github.com/TigoS/MultiMap/blob/master/Docs/ADRs/ADR_README.md) for design rationale and trade-off records.
 
 ## Testing
 
-See [Testing](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md) for the full unit test details.
+See [📄 Testing](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md) for the full unit test details.
 
 ## Benchmarks
 
-See [Benchmarks](https://github.com/TigoS/MultiMap/blob/master/Docs/Benchmarks.md) for the full benchmark details.
-
-For v3.3.0, the ShortRun source-generation benchmark run measured set-backed struct `Values` enumeration at **3.764 μs / 3.98 KB**, versus **10.842 μs / 7.94 KB** for LINQ materialization. `ListValues` measured **2.350 μs / 3.98 KB** and `SortedValues` **8.744 μs / 15.09 KB**.
+See [📄 Benchmarks](https://github.com/TigoS/MultiMap/blob/master/Docs/Benchmarks.md) for the full 239-case suite. In the fresh 4.0 run, set-backed struct `Values` enumeration measured **2.771 μs / 3.98 KB**, versus **8.324 μs / 7.94 KB** for LINQ materialization. List-backed enumeration measured **2.610 μs / 3.98 KB**, and sorted-backed enumeration **9.031 μs / 15.09 KB**.
 
 ## Implementation Selection Guide
 
-See [Implementation Selection Guide](https://github.com/TigoS/MultiMap/blob/master/Docs/ImplementationGuide.md) for implementation choice recommendations and trade-offs.
+See [📄 Implementation Selection Guide](https://github.com/TigoS/MultiMap/blob/master/Docs/ImplementationGuide.md) for implementation choice recommendations and trade-offs.
 
 ## Migration Guide
 
-See [Migration Guide](https://github.com/TigoS/MultiMap/blob/master/Docs/MigrationGuide.md) for the full migration guide.
+See [📄 Migration Guide](https://github.com/TigoS/MultiMap/blob/master/Docs/MigrationGuide.md) for the full migration guide.
 
 ## Release Notes
 
-**Current release: 3.3.0** adds opt-in Roslyn comparable source generation for `SortedMultiMap`, retains allocation-conscious `Values` enumeration, and fixes sorted comparer semantics in batched `RemoveRange` processing.
+**Current release: 4.0.0** removes the obsolete simplified interfaces and implementation, consolidates the synchronous API around `IReadOnlyMultiMap`/`IMultiMap`, and refreshes the test, benchmark, migration, and API documentation for that surface.
 
-See [Release Notes](https://github.com/TigoS/MultiMap/blob/master/Docs/ReleaseNotes.md) for the full version history.
+See [📄 Release Notes](https://github.com/TigoS/MultiMap/blob/master/Docs/ReleaseNotes.md) for the full version history.
 
 ## License
 
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+This project is licensed under the [📄 MIT License](https://opensource.org/licenses/MIT).
 
-See [LICENSE](https://github.com/TigoS/MultiMap?tab=MIT-1-ov-file) for details.
+See [📄 LICENSE](https://github.com/TigoS/MultiMap?tab=MIT-1-ov-file) for details.
 
 ## Author
 
