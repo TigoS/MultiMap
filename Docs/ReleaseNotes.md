@@ -74,6 +74,12 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 - Refreshed README API inventories, selection guidance, migration guidance, review status, badges, and package metadata for the four-interface/six-implementation surface.
 - Re-ran benchmark suites in separate async, lock, core, source-generation, and regression chunks; the complete results replace the previous pre-4.0 benchmark snapshot in `Docs/Benchmarks.md`.
 
+**Independent Assessments (2026-12-11)**
+
+- Independent security/vulnerability assessment found **no exploitable vulnerabilities** in repository code or package metadata for this scope.
+- Independent critical-issue assessment identified a **documentation correctness issue** (concurrent `KeyCount` complexity/implementation claim), which is corrected in current docs.
+- The same assessment flagged a **remaining medium reliability caveat**: disposing `MultiMapLock`/`MultiMapAsync` is not coordinated with in-flight operations. Callers should quiesce external operations before disposal until/if disposal synchronization changes in a future release.
+
 ### 3.3.0
 
 **Bug Fixes**

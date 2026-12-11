@@ -28,6 +28,7 @@
 - Breaking: Removed the obsolete IReadOnlySimpleMultiMap and ISimpleMultiMap interfaces and the SimpleMultiMap implementation
 - API: Consolidated the synchronous public contract around IReadOnlyMultiMap and IMultiMap; async contracts remain unchanged
 - Testing: 9,112 passing executions across net11.0, net10.0, net9.0, and net8.0 with 97.62%-97.66% line, 93.62%-93.71% branch, and 98.84% method coverage
+- Assessments: Independent 2026-12-11 security/vulnerability assessment found no exploitable vulnerabilities in repository scope; independent critical-issue assessment corrected concurrent KeyCount documentation and recorded a disposal coordination caveat for synchronized maps
 - Documentation: Refreshed API, migration, testing, benchmark, release, and review documentation for the 4.0 surface
 
 See the full Release Notes history: https://github.com/TigoS/MultiMap/blob/master/Docs/ReleaseNotes.md</PackageReleaseNotes>
