@@ -12,13 +12,13 @@ The review documentation now describes the repository as implemented, not as a 3
 - Public interfaces: 4
 - Concrete implementations: 6
 - Target frameworks: net11.0, net10.0, net9.0, net8.0
-- Tests per TFM: 2,278
-- Matrix executions: 9,112
+- Tests per TFM: 2,279
+- Matrix executions: 9,116
 - Failures: 0
 - Skips: 0
-- Fresh Coverlet line: 97.62%-97.66% (2304-2305/2360)
-- Fresh Coverlet branch: 93.62%-93.71% (1058-1059/1130)
-- Fresh Coverlet method: 98.84% (341/345)
+- Fresh Coverlet line: 97.00%-97.06% (3528-3530/3637)
+- Fresh Coverlet branch: 93.45%-93.54% (1056-1057/1130)
+- Fresh Coverlet method: 97.71% (341/349)
 - Benchmarks: 237/237 completed with BDN 0.15.8 ShortRun on .NET 10.0.16 / SDK 11.0.101
 - Independent security assessment (2026-12-11): no exploitable vulnerabilities in repository scope
 - Independent critical-issue assessment (2026-12-11): no critical issues; two medium findings
@@ -29,8 +29,8 @@ The review documentation now describes the repository as implemented, not as a 3
 - [x] Six concrete implementations
 - [x] Removal of `IReadOnlySimpleMultiMap`, `ISimpleMultiMap`, and `SimpleMultiMap`
 - [x] net11/net10/net9/net8 multi-targeting
-- [x] 2,278-test suite per TFM
-- [x] Zero failures and skips in the 9,112-execution matrix
+- [x] 2,279-test suite per TFM
+- [x] Zero failures and skips in the 9,116-execution matrix
 - [x] Fresh line, branch, and method coverage artifacts
 - [x] All 237 benchmark cases executed successfully
 - [x] Independent security/vulnerability assessment completed (repository scope)

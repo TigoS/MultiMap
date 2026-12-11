@@ -4,7 +4,7 @@
 
 ## Executive Summary
 
-MultiMap 4.0 provides four public interfaces and six concrete implementations across net11.0, net10.0, net9.0, and net8.0. The current test matrix completes 9,112 executions (2,278 per TFM) with zero failures and zero skips. Fresh Coverlet results are 97.62%-97.66% line, 93.62%-93.71% branch, and 98.84% method coverage. All 237 BenchmarkDotNet cases completed under the recorded ShortRun environment. Independent 2026-12-11 security assessment found no exploitable vulnerabilities in repository scope; independent critical-issue assessment found no critical issues and two medium findings (one corrected documentation claim and one disposal caveat).
+MultiMap 4.0 provides four public interfaces and six concrete implementations across net11.0, net10.0, net9.0, and net8.0. The current test matrix completes 9,116 executions (2,279 per TFM) with zero failures and zero skips. Fresh Coverlet results are 97.00%-97.06% line, 93.45%-93.54% branch, and 97.71% method coverage. All 237 BenchmarkDotNet cases completed under the recorded ShortRun environment. Independent 2026-12-11 security assessment found no exploitable vulnerabilities in repository scope; independent critical-issue assessment found no critical issues and two medium findings (one corrected documentation claim and one disposal caveat).
 
 ### Overall Assessment
 - ✅ **Excellent code quality** with consistent patterns and SOLID principles
@@ -111,19 +111,19 @@ Guard.NotNullMessage(values, nameof(values), "Values collection cannot be null")
 
 ## 3. Testing & Coverage
 
-- 2,278 tests per target framework
-- 9,112 matrix executions
+- 2,279 tests per target framework
+- 9,116 matrix executions
 - 0 failures
 - 0 skips
-- Line coverage: 97.62%-97.66% (2304-2305/2360)
-- Branch coverage: 93.62%-93.71% (1058-1059/1130)
-- Method coverage: 98.84% (341/345)
+- Line coverage: 97.00%-97.06% (3528-3530/3637)
+- Branch coverage: 93.45%-93.54% (1056-1057/1130)
+- Method coverage: 97.71% (341/349)
 
 ### Strengths
 
 #### 3.1 Comprehensive Test Suite
-- **2,278 tests** per framework, **9,112 matrix executions** across net8.0/net9.0/net10.0/net11.0
-- **97.62%-97.66% line coverage**, 93.62%-93.71% branch coverage, and 98.84% method coverage in the 2026-12-11 separate per-TFM Coverlet runs (net11/net10/net8 at the lower line/branch values; net9 at the upper values)
+- **2,279 tests** per framework, **9,116 matrix executions** across net8.0/net9.0/net10.0/net11.0
+- **97.00%-97.06% line coverage**, 93.45%-93.54% branch coverage, and 97.71% method coverage in the 2026-12-11 separate per-TFM Coverlet runs (net10/net9/net8 at the lower line/branch values; net11 at the upper values)
 - Tests organized by fixture type and concern (boundary conditions, stress, concurrency)
 - Concurrent stress tests validate thread-safety guarantees
 
@@ -383,7 +383,7 @@ The repository is in a mature 4.0 state with complete interface and implementati
 **The reviewed MultiMap 4.0 repository** demonstrates:
 
 1. **Excellent architecture**: Clean interface hierarchy, proper SOLID principles, thoughtful concurrency models
-2. **Outstanding testing**: 9,112 matrix executions, 97.62%-97.66% per-TFM line coverage, stress tests, and boundary-condition handling
+2. **Outstanding testing**: 9,116 matrix executions, 97.00%-97.06% per-TFM line coverage, stress tests, and boundary-condition handling
 3. **Strong documentation**: Comprehensive README, release notes, benchmarks, migration guides
 4. **Performance-conscious design**: Optimization mindset evident in race condition fixes and batching strategies
 5. **Modern C# practices**: Nullable references, file-scoped namespaces, C# 14 features

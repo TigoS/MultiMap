@@ -14,7 +14,7 @@
 | Category | Rating | Notes |
 |----------|--------|-------|
 | **Code Quality** | ⭐⭐⭐⭐⭐ | Excellent patterns, nullable refs, SOLID principles |
-| **Testing** | ⭐⭐⭐⭐⭐ | 9,112 matrix test executions (2,278 per TFM), comprehensive coverage, stress tests, FsCheck properties |
+| **Testing** | ⭐⭐⭐⭐⭐ | 9,116 matrix test executions (2,279 per TFM), comprehensive coverage, stress tests, FsCheck properties |
 | **Documentation** | ⭐⭐⭐⭐⭐ | Strong README, testing, benchmarks, usage patterns, migration guide, implementation guide, release notes & ADR documentation |
 | **Architecture** | ⭐⭐⭐⭐⭐ | Clean interfaces, proper abstractions, no unnecessary complexity |
 | **Performance** | ⭐⭐⭐⭐⭐ | Well-optimized; benchmarked; Span-based variants |
@@ -30,10 +30,10 @@
 
 | Metric | Value | Benchmark | Status |
 |--------|-------|-----------|--------|
-| Test Coverage (Lines) | 97.62%-97.66% (2304-2305/2360) | ≥ 80% | ✅ Excellent |
-| Test Coverage (Branch) | 93.62%-93.71% (1058-1059/1130) | ≥ 70% | ✅ Excellent |
-| Test Coverage (Method) | 98.84% (341/345) | ≥ 85% | ✅ Excellent |
-| Tests Passing | 9,112/9,112 across four TFMs | 100% | ✅ Perfect |
+| Test Coverage (Lines) | 97.00%-97.06% (3528-3530/3637) | ≥ 80% | ✅ Excellent |
+| Test Coverage (Branch) | 93.45%-93.54% (1056-1057/1130) | ≥ 70% | ✅ Excellent |
+| Test Coverage (Method) | 97.71% (341/349) | ≥ 85% | ✅ Excellent |
+| Tests Passing | 9,116/9,116 across four TFMs | 100% | ✅ Perfect |
 | Benchmarks | 237 cases reported (2026-12-10) | 153+37+38+5+4 | ✅ Complete |
 | Static Analysis | Not independently verified | No current artifact reviewed | Unverified |
 | Code Duplication | No quantified analysis performed | Not assessed | Unverified |
@@ -48,7 +48,7 @@
 ### Strengths
 
 1. **No Critical Functional Issue Identified in This Review Scope**
-   - Clean compilation, all 9,112 matrix executions pass
+   - Clean compilation, all 9,116 matrix executions pass
    - No null-safety violations or unsafe code
    - Independent critical-issue review found two medium items: a corrected `ConcurrentMultiMap.KeyCount` documentation claim and a remaining disposal/in-flight-operation caveat for synchronized maps
 
@@ -111,8 +111,8 @@ This review includes three detailed documents:
 - `IReadOnlyMultiMap`, `IMultiMap`, `IReadOnlyMultiMapAsync`, and `IMultiMapAsync` are the four public interfaces.
 - `MultiMapList`, `MultiMapSet`, `SortedMultiMap`, `ConcurrentMultiMap`, `MultiMapLock`, and `MultiMapAsync` are the six concrete implementations.
 - The library targets net11.0, net10.0, net9.0, and net8.0.
-- The current test matrix contains 2,278 tests per TFM and 9,112 executions with no failures or skips.
-- Fresh Coverlet measurements are 97.62%-97.66% line, 93.62%-93.71% branch, and 98.84% method coverage.
+- The current test matrix contains 2,279 tests per TFM and 9,116 executions with no failures or skips.
+- Fresh Coverlet measurements are 97.00%-97.06% line, 93.45%-93.54% branch, and 97.71% method coverage.
 - All 237 benchmark cases completed under BenchmarkDotNet 0.15.8 ShortRun on .NET 10.0.16 / SDK 11.0.101.
 - `IReadOnlySimpleMultiMap`, `ISimpleMultiMap`, and `SimpleMultiMap` are obsolete and removed.
 
@@ -159,7 +159,7 @@ No 4.0 release blocker is claimed by this review. The principal forward risks ar
 **Why MultiMap stands out:**
 
 1. **6 implementations, not 1** — Users choose their performance/feature trade-off
-2. **Exceptional test coverage** — 97.62%-97.66% per-TFM line coverage (not typical for collection libraries)
+2. **Exceptional test coverage** — 97.00%-97.06% per-TFM line coverage (not typical for collection libraries)
 3. **Clean async support** — Unlike Dictionary or similar classes
 4. **Reader-writer coordination** — `MultiMapLock` uses `ReaderWriterLockSlim`; scheduling fairness is not guaranteed or claimed by this review
 5. **Zero external dependencies** — Entirely BCL-based

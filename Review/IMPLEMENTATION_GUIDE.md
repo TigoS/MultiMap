@@ -40,12 +40,12 @@
 
 ### Completed
 
-- 2,278 tests execute for each TFM.
-- The four-TFM matrix has 9,112 executions with zero failures and zero skips.
+- 2,279 tests execute for each TFM.
+- The four-TFM matrix has 9,116 executions with zero failures and zero skips.
 - Fresh Coverlet results:
-  - Line: 97.62%-97.66% (2304-2305/2360)
-  - Branch: 93.62%-93.71% (1058-1059/1130)
-  - Method: 98.84% (341/345)
+  - Line: 97.00%-97.06% (3528-3530/3637)
+  - Branch: 93.45%-93.54% (1056-1057/1130)
+  - Method: 97.71% (341/349)
 
 ### Future Test Work
 

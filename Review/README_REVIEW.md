@@ -31,11 +31,11 @@ Completion record for the repository review and a checklist of implemented versu
 | Public interfaces | 4: `IReadOnlyMultiMap`, `IMultiMap`, `IReadOnlyMultiMapAsync`, `IMultiMapAsync` |
 | Concrete implementations | 6: `MultiMapList`, `MultiMapSet`, `SortedMultiMap`, `ConcurrentMultiMap`, `MultiMapLock`, `MultiMapAsync` |
 | Targets | `net11.0`, `net10.0`, `net9.0`, `net8.0` |
-| Tests | 2,278 per TFM; 9,112 matrix executions |
+| Tests | 2,279 per TFM; 9,116 matrix executions |
 | Test outcome | 0 failures; 0 skips |
-| Fresh Coverlet line coverage | 97.62%-97.66% (2304-2305/2360) |
-| Fresh Coverlet branch coverage | 93.62%-93.71% (1058-1059/1130) |
-| Fresh Coverlet method coverage | 98.84% (341/345) |
+| Fresh Coverlet line coverage | 97.00%-97.06% (3528-3530/3637) |
+| Fresh Coverlet branch coverage | 93.45%-93.54% (1056-1057/1130) |
+| Fresh Coverlet method coverage | 97.71% (341/349) |
 | Benchmarks | 237/237 completed with BenchmarkDotNet 0.15.8 ShortRun on .NET 10.0.16 / SDK 11.0.101 |
 | Independent security assessment | Completed 2026-12-11; no exploitable vulnerabilities in repository scope |
 | Independent critical-issue assessment | Completed 2026-12-11; no critical issues, two medium findings |
