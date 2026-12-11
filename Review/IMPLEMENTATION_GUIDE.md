@@ -71,6 +71,7 @@ No future benchmark recommendation should describe a performance improvement unt
 
 - README, XML documentation, release notes, benchmark documentation, usage guidance, implementation guidance, and current review documents reflect or should reflect the 4.0 repository state.
 - Obsolete SimpleMultiMap names are removed from the implemented API inventory.
+- Independent 2026-12-11 assessments are reflected in SECURITY/Release/Review docs with repository-scope language.
 
 ### Future Documentation
 
@@ -78,13 +79,23 @@ No future benchmark recommendation should describe a performance improvement unt
 - Add a concise implementation-selection table if maintainers choose to improve onboarding.
 - Add usage recipes or common-pitfall documentation only as targeted contributor-facing improvements.
 
-## 6. Diagnostics and Observability
+## 6. Independent Assessment Outcomes (2026-12-11)
+
+### Completed
+
+- Security/vulnerability assessment found no exploitable vulnerabilities in repository code/package metadata scope.
+- Critical-issue assessment found no critical issues.
+- Medium findings:
+  - Corrected: `ConcurrentMultiMap.KeyCount` complexity claim in docs.
+  - Open: disposal of synchronized maps (`MultiMapLock`/`MultiMapAsync`) is not coordinated with in-flight operations; callers should quiesce external operations before disposal.
+
+## 7. Diagnostics and Observability
 
 ### Future Only
 
 OpenTelemetry `Activity` or EventSource support are optional proposals. They are not currently claimed as 4.0 features. If implemented later, add and verify public behavior, dependencies, event names, and tests before updating review status.
 
-## 7. Build and Dependency Maintenance
+## 8. Build and Dependency Maintenance
 
 ### Current Best Practice
 
@@ -97,14 +108,14 @@ OpenTelemetry `Activity` or EventSource support are optional proposals. They are
 - Preserve and maintain the existing central package-management configuration in `Directory.Packages.props`; evaluate future tooling changes separately.
 - Expand CI rules only as maintainers establish operational requirements.
 
-## 8. Prioritized Future Backlog
+## 9. Prioritized Future Backlog
 
 1. **Low to medium effort:** add benchmark-regression policy and CI gating, if desired.
 2. **Low to medium effort:** add allocation profiling to future hotspot investigations.
 3. **Medium effort:** add optional diagnostics integration based on real operational requirements.
 4. **Future planning:** reassess target frameworks and implementation consolidation at later release boundaries.
 
-## 9. Guidance for Implementers
+## 10. Guidance for Implementers
 
 - Verify against the actual 4.0 API rather than 3.x names or counts.
 - Do not reintroduce `SimpleMultiMap` types as current public surface.

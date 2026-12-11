@@ -37,10 +37,12 @@ Completion record for the repository review and a checklist of implemented versu
 | Fresh Coverlet branch coverage | 93.62%-93.71% (1058-1059/1130) |
 | Fresh Coverlet method coverage | 98.84% (341/345) |
 | Benchmarks | 237/237 completed with BenchmarkDotNet 0.15.8 ShortRun on .NET 10.0.16 / SDK 11.0.101 |
+| Independent security assessment | Completed 2026-12-11; no exploitable vulnerabilities in repository scope |
+| Independent critical-issue assessment | Completed 2026-12-11; no critical issues, two medium findings |
 
 ## 4.0 Status
 
-Completed work includes the 4.0 public interface/API shape, six concrete implementations, multi-targeting, test coverage, documentation, source-generation features that remain in the repository, and benchmark validation.
+Completed work includes the 4.0 public interface/API shape, six concrete implementations, multi-targeting, test coverage, documentation, source-generation features that remain in the repository, benchmark validation, and independent 2026-12-11 assessment updates.
 
 The obsolete `IReadOnlySimpleMultiMap`, `ISimpleMultiMap`, and `SimpleMultiMap` types have been removed and must not be listed as current APIs or implementations.
 
