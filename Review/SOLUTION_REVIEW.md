@@ -1,10 +1,10 @@
 # MultiMap Solution Review & Recommendations
 
-> **State Sync: 2026-12-10** — Current package is **4.0.0**. This review describes implemented state and future recommendations separately.
+> **State Sync: 2026-12-11** — Current package is **4.0.0**. This review describes implemented state and future recommendations separately.
 
 ## Executive Summary
 
-MultiMap 4.0 provides four public interfaces and six concrete implementations across net11.0, net10.0, net9.0, and net8.0. The current test matrix completes 9,112 executions (2,278 per TFM) with zero failures and zero skips. Fresh Coverlet results are 97.66% line, 93.71% branch, and 98.84% method coverage. All 239 BenchmarkDotNet cases completed under the recorded ShortRun environment.
+MultiMap 4.0 provides four public interfaces and six concrete implementations across net11.0, net10.0, net9.0, and net8.0. The current test matrix completes 9,112 executions (2,278 per TFM) with zero failures and zero skips. Fresh Coverlet results are 97.62%-97.66% line, 93.62%-93.71% branch, and 98.84% method coverage. All 237 BenchmarkDotNet cases completed under the recorded ShortRun environment.
 
 ### Overall Assessment
 - ✅ **Excellent code quality** with consistent patterns and SOLID principles
@@ -43,7 +43,7 @@ IReadOnlyMultiMap (read-only base interface)
     ↓
 IMultiMap (full featured mutable)
 ```
-Each implementation (MultiMapSet, MultiMapList, SortedMultiMap, etc.) inherits from `MultiMapBase<TKey, TValue, TCollection>` which provides shared logic.
+`MultiMapList`, `MultiMapSet`, and `SortedMultiMap` inherit from `MultiMapBase<TKey, TValue, TCollection>`. `ConcurrentMultiMap` uses `ConcurrentMultiMapBase`, while `MultiMapLock` and `MultiMapAsync` implement their respective public interfaces directly.
 
 **✅ Recommendation:** Status quo—this is excellent OOP design.
 
@@ -52,11 +52,11 @@ Each implementation (MultiMapSet, MultiMapList, SortedMultiMap, etc.) inherits f
 - Partial classes elegantly partition functionality (e.g., `MultiMapAsync.Read.cs`, `MultiMapAsync.Write.cs`)
 - Concrete implementations properly constrain generics with `notnull` constraints
 
-**✅ Recommendation:** Continue this pattern; it's production-grade.
+**✅ Recommendation:** Continue this pattern unless future design requirements justify a change.
 
 #### 1.3 Thoughtful Concurrency Model
 Three thread-safety levels provide appropriate trade-offs:
-- **ConcurrentMultiMap**: Lock-free (ConcurrentDictionary + ConcurrentSet)
+- **ConcurrentMultiMap**: Nested `ConcurrentDictionary`-backed storage without explicit application-level locks (framework collections may coordinate internally)
 - **MultiMapLock**: Reader-writer locking (ReaderWriterLockSlim)
 - **MultiMapAsync**: Custom async reader-writer semaphore protocol
 
@@ -81,7 +81,7 @@ Guard.NotNullMessage(values, nameof(values), "Values collection cannot be null")
 - Proper `#nullable enable/disable` use where needed
 - Tests suppress CS8618 warning appropriately for [SetUp] fields
 
-**✅ Status:** Production-ready.
+**✅ Status:** Implemented in the current nullable-enabled codebase; production suitability remains deployment-specific.
 
 ##### 1.4.3 Modern C# Features
 - File-scoped namespaces (implicit usings)
@@ -115,15 +115,15 @@ Guard.NotNullMessage(values, nameof(values), "Values collection cannot be null")
 - 9,112 matrix executions
 - 0 failures
 - 0 skips
-- Line coverage: 97.66% (2305/2360)
-- Branch coverage: 93.71% (1059/1130)
+- Line coverage: 97.62%-97.66% (2304-2305/2360)
+- Branch coverage: 93.62%-93.71% (1058-1059/1130)
 - Method coverage: 98.84% (341/345)
 
 ### Strengths
 
 #### 3.1 Comprehensive Test Suite
-- **2,445 tests** per framework, **9,780 matrix executions** across net8.0/net9.0/net10.0/net11.0
-- **97.79% line coverage**, 94.29% branch coverage, 98.95% method coverage in fresh aggregated Coverlet reports
+- **2,278 tests** per framework, **9,112 matrix executions** across net8.0/net9.0/net10.0/net11.0
+- **97.62%-97.66% line coverage**, 93.62%-93.71% branch coverage, and 98.84% method coverage in the 2026-12-11 separate per-TFM Coverlet runs (net11/net10/net8 at the lower line/branch values; net9 at the upper values)
 - Tests organized by fixture type and concern (boundary conditions, stress, concurrency)
 - Concurrent stress tests validate thread-safety guarantees
 
@@ -158,8 +158,8 @@ Current project documentation should describe four interfaces, six concrete impl
 
 #### 4.1 Comprehensive README
 - Clear feature overview with badges
-- 7 implementation comparison table
-- Known limitations section (esp. SortedMultiMap constraint, ConcurrentSet.Count staleness)
+- Six-implementation comparison table
+- Known limitations section (especially the `SortedMultiMap` comparer constraint and concurrent-observation caveats)
 - Performance benchmarks with detailed analysis
 - Set operations documentation with extension methods
 
@@ -170,13 +170,13 @@ Current project documentation should describe four interfaces, six concrete impl
 - Type/parameter summaries are clear and specific
 
 #### 4.3 Release Notes
-- Detailed changelog with version history (v1.0.0 → v3.0.2)
+- Detailed changelog with version history from v1.0.0 through the current 4.0.0 release
 - Bug fixes and performance improvements clearly documented
 - Migration guide included
 
 ## 5. Performance & Benchmarking
 
-- 239 of 239 benchmark cases completed.
+- 237 of 237 benchmark cases completed.
 - BenchmarkDotNet 0.15.8 ShortRun.
 - .NET 10.0.16.
 - SDK 11.0.101.
@@ -250,7 +250,7 @@ All methods document their exceptions:
 - `ObjectDisposedException` thrown on post-disposal access
 - Tests validate disposal behavior
 
-**✅ Status:** Production-ready error handling.
+**✅ Status:** Implemented error-handling and disposal paths are documented and tested in the reviewed repository.
 
 ## 8. Dependencies & Package Management
 
@@ -269,8 +269,8 @@ All methods document their exceptions:
 
 #### 8.2 Test Dependencies
 - NUnit 5.0.0 (well-maintained, current)
-- Microsoft.NET.Test.Sdk 18.11.0 (latest)
-- coverlet.collector 10.1.0 (latest)
+- Microsoft.NET.Test.Sdk 18.13.0 (latest)
+- coverlet.collector 10.1.1 (latest)
 
 #### 8.3 Benchmark Dependencies
 - BenchmarkDotNet (current)
@@ -283,7 +283,7 @@ All methods document their exceptions:
 ### Analysis
 
 #### 9.1 Project Configuration
-- Multi-targeted to net8.0, net9.0, net10.0
+- Multi-targeted to net8.0, net9.0, net10.0, and net11.0
 - C# 14 language features enabled
 - Nullable reference types enforced
 - Code style enforced in build (`<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>`)
@@ -379,20 +379,20 @@ map.ToBinary();  // via MessagePack
 The repository is in a mature 4.0 state with complete interface and implementation inventory, a large passing test matrix, fresh coverage evidence, and benchmark execution coverage. Future changes should be measured and documented without overstating current results.
 
 
-**MultiMap is a production-grade library** that demonstrates:
+**The reviewed MultiMap 4.0 repository** demonstrates:
 
 1. **Excellent architecture**: Clean interface hierarchy, proper SOLID principles, thoughtful concurrency models
-2. **Outstanding testing**: 9,780 matrix executions, 97.79% aggregate line coverage, stress tests, boundary condition handling
+2. **Outstanding testing**: 9,112 matrix executions, 97.62%-97.66% per-TFM line coverage, stress tests, and boundary-condition handling
 3. **Strong documentation**: Comprehensive README, release notes, benchmarks, migration guides
 4. **Performance-conscious design**: Optimization mindset evident in race condition fixes and batching strategies
 5. **Modern C# practices**: Nullable references, file-scoped namespaces, C# 14 features
 
-**No critical issues found.** The recommendations are all enhancements for:
+**No critical functional issue was identified by this repository review within its stated scope; this was not an independent security assessment.** The recommendations are enhancements for:
 - **Improved user experience** (usage patterns, tuning guides)
 - **Enhanced maintainability** (DRY principles, analyzer configuration)
 - **Future proofing** (.NET 11 readiness, security scanning)
 
-**The library is ready for production use** and serves as a model for .NET library design.
+**The reviewed repository is consistent with a mature 4.0 implementation; production-readiness still requires deployment-specific security, compatibility, and operational validation.**
 
 ---
 
@@ -414,4 +414,4 @@ dotnet nuget push ./nupkg/MultiMap.4.0.0.nupkg
 
 ---
 
-**Last Updated:** 2026-12-10
+**Last Updated:** 2026-12-11

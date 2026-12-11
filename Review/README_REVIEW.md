@@ -1,10 +1,10 @@
 # MultiMap Solution Review - Documentation Index
 
-> **State Sync: 2026-12-10** — Reconciled to package **4.0.0** and the current repository implementation and validation state.
+> **State Sync: 2026-12-11** — Reconciled to package **4.0.0** and the current repository implementation and validation state.
 
 **Solution:** MultiMap (.NET 11/10/9/8)
 **Package:** 4.0.0
-**Status:** Production-ready; 4.0 implementation work is complete
+**Status:** Current 4.0 implementation reviewed; production suitability is deployment-specific
 
 ## Review Documents
 
@@ -33,10 +33,10 @@ Completion record for the repository review and a checklist of implemented versu
 | Targets | `net11.0`, `net10.0`, `net9.0`, `net8.0` |
 | Tests | 2,278 per TFM; 9,112 matrix executions |
 | Test outcome | 0 failures; 0 skips |
-| Fresh Coverlet line coverage | 97.66% (2305/2360) |
-| Fresh Coverlet branch coverage | 93.71% (1059/1130) |
+| Fresh Coverlet line coverage | 97.62%-97.66% (2304-2305/2360) |
+| Fresh Coverlet branch coverage | 93.62%-93.71% (1058-1059/1130) |
 | Fresh Coverlet method coverage | 98.84% (341/345) |
-| Benchmarks | 239/239 completed with BenchmarkDotNet 0.15.8 ShortRun on .NET 10.0.16 / SDK 11.0.101 |
+| Benchmarks | 237/237 completed with BenchmarkDotNet 0.15.8 ShortRun on .NET 10.0.16 / SDK 11.0.101 |
 
 ## 4.0 Status
 
@@ -51,4 +51,4 @@ The obsolete `IReadOnlySimpleMultiMap`, `ISimpleMultiMap`, and `SimpleMultiMap` 
 - Developers: `IMPLEMENTATION_GUIDE.md`
 - Quick orientation: `VISUAL_SUMMARY.md`
 
-**Last Updated:** 2026-12-10
+**Last Updated:** 2026-12-11

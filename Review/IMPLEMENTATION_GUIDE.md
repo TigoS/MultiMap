@@ -1,6 +1,6 @@
-﻿# MultiMap Solution: Code Improvements and Implementation Guide
+# MultiMap Solution: Code Improvements and Implementation Guide
 
-> **State Sync: 2026-12-10** — The repository package is **4.0.0**. Items marked complete describe implemented 4.0/current repository state. Items marked future are recommendations only.
+> **State Sync: 2026-12-11** — The repository package is **4.0.0**. Items marked complete describe implemented 4.0/current repository state. Items marked future are recommendations only.
 
 ## 1. API and Implementation State
 
@@ -43,8 +43,8 @@
 - 2,278 tests execute for each TFM.
 - The four-TFM matrix has 9,112 executions with zero failures and zero skips.
 - Fresh Coverlet results:
-  - Line: 97.66% (2305/2360)
-  - Branch: 93.71% (1059/1130)
+  - Line: 97.62%-97.66% (2304-2305/2360)
+  - Branch: 93.62%-93.71% (1058-1059/1130)
   - Method: 98.84% (341/345)
 
 ### Future Test Work
@@ -58,7 +58,7 @@
 
 ### Completed
 
-- 239 benchmark cases completed.
+- 237 benchmark cases completed.
 - BenchmarkDotNet 0.15.8 used ShortRun.
 - Recorded runtime: .NET 10.0.16.
 - Recorded SDK: 11.0.101.
@@ -94,7 +94,7 @@ OpenTelemetry `Activity` or EventSource support are optional proposals. They are
 
 ### Future
 
-- Centralize package versions only if the repository adopts an established central-package-management pattern.
+- Preserve and maintain the existing central package-management configuration in `Directory.Packages.props`; evaluate future tooling changes separately.
 - Expand CI rules only as maintainers establish operational requirements.
 
 ## 8. Prioritized Future Backlog
@@ -111,4 +111,4 @@ OpenTelemetry `Activity` or EventSource support are optional proposals. They are
 - Run only the validation selected for a real code change; this review task itself requires no build or test execution.
 - Update metrics in every relevant review document whenever a release or test run changes repository evidence.
 
-**Last Updated:** 2026-12-10
+**Last Updated:** 2026-12-11
