@@ -3,7 +3,7 @@
 Last generated: 2026-12-11
 
 | Metric | Value |
-|---|---|---|
+|---|---|
 | Total tests (per TFM) | 2,279 |
 | Matrix TFMs | net11.0, net10.0, net9.0, net8.0 |
 | Total matrix executions | 9,116 |
