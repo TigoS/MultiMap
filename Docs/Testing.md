@@ -61,28 +61,32 @@ Code coverage is collected with **Coverlet** (`coverlet.collector`) during `dotn
 dotnet test --collect:"XPlat Code Coverage"
 ```
 
+The 2026-12-10 run produced **97.66% line coverage**, **93.71% branch coverage**, and **98.84% method coverage** across all four target frameworks, with **2,305 of 2,360 lines**, **1,059 of 1,130 branches**, and **341 of 345 methods** covered.
+
+See [📄 Generated Testing Summary](GeneratedTestingSummary.md) for the full coverage report, including per-implementation highlights and extension-method test counts.
+
 #### Summary (each TFM; aggregated total, 2026-12-10)
 
-| Metric | Value |
-|---|---|
-| **Line coverage** | **97.66%** (2,305 / 2,360) |
-| **Branch coverage** | **93.71%** (1,059 / 1,130) |
-| **Method coverage** | **98.84%** (341 / 345) |
+| Metric | Value | Rating |
+|---|---|---|
+| **Line coverage** | **97.66%** (2,305 / 2,360) | ⭐⭐⭐⭐⭐ |
+| **Branch coverage** | **93.71%** (1,059 / 1,130) | ⭐⭐⭐⭐⭐ |
+| **Method coverage** | **98.84%** (341 / 345) | ⭐⭐⭐⭐⭐ |
 
 All four target frameworks produced the same library coverage totals. Coverage reports contain compiler-generated async state-machine/helper classes; the remaining four uncovered methods are slow-path async internals.
 
 #### Coverage Highlights
 
-| Area | Current result |
-|---|---|
-| `MultiMapList<TKey, TValue>` | 59 / 59 lines; 18 / 18 branches |
-| `MultiMapSet<TKey, TValue>` | 75 / 75 lines; 22 / 22 branches |
-| `Guard` | 6 / 6 lines; 2 / 2 branches |
-| `MultiMapHelper` partials | 103 / 103 lines; 62 / 62 branches |
-| `ConcurrentMultiMap<TKey, TValue>` | 96.05% line coverage overall; concurrent iterator fully covered |
-| `MultiMapAsync<TKey, TValue>` | 97.19% line coverage on the main type; three generated slow-path methods remain unexercised |
-| `MultiMapLock<TKey, TValue>` | 95.38% line coverage in its main aggregate partial; synchronization branches remain the primary misses |
-| `AsyncReaderWriterLock` | 36 / 41 lines; 11 / 12 branches |
+| Area | Current result | Coverage |
+|---|---|---|
+| `MultiMapList<TKey, TValue>` | 59 / 59 lines; 18 / 18 branches | ██████████ |
+| `MultiMapSet<TKey, TValue>` | 75 / 75 lines; 22 / 22 branches | ██████████ |
+| `Guard` | 6 / 6 lines; 2 / 2 branches | ██████████ |
+| `MultiMapHelper` partials | 103 / 103 lines; 62 / 62 branches | ██████████ |
+| `AsyncReaderWriterLock` | 36 / 41 lines; 11 / 12 branches | █████████░ |
+| `ConcurrentMultiMap<TKey, TValue>` | 96.05% line coverage overall; concurrent iterator fully covered | ██████████ |
+| `MultiMapAsync<TKey, TValue>` | 97.19% line coverage on the main type; three generated slow-path methods remain unexercised | ██████████ |
+| `MultiMapLock<TKey, TValue>` | 95.38% line coverage in its main aggregate partial; synchronization branches remain the primary misses | ██████████ |
 
 > **Notes:**
 > - The 2026-12-10 Coverlet run covers **2,305 of 2,360 lines**, **1,059 of 1,130 branches**, and **341 of 345 methods**.
