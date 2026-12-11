@@ -5,7 +5,7 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Coverage](https://img.shields.io/badge/coverage-97.62--97.66%25%20line%20%7C%2093.62--93.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
 [![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
@@ -62,7 +62,7 @@ A **multimap** maps each key to one or more values, unlike a standard `Dictionar
 - **Set-like extension methods**: `Union`, `Intersect`, `ExceptWith`, `SymmetricExceptWith`
 - **Set algebra query methods**: `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `SetEquals`
 - **Span-based retrieval**: `TryGetSpan` copies matching values into a caller-provided `Span<TValue>` with no result-array allocation
-- **Thread-safe variants**: fully lock-free (`ConcurrentMultiMap`), reader-writer locked (`MultiMapLock`), and async-safe (`MultiMapAsync`)
+- **Thread-safe variants**: `ConcurrentMultiMap` (concurrent dictionary/set storage with no application-level locks), `MultiMapLock` (reader-writer locking), and `MultiMapAsync` (async coordination)
 - **Dispose safety**: `MultiMapLock` and `MultiMapAsync` throw `ObjectDisposedException` after disposal
 - **Custom value comparers**: `IEqualityComparer<TValue>` constructor overloads on all `HashSet`-based implementations
 - **Value-based equality** (`Equals`/`GetHashCode`) across all 6 implementations
@@ -74,7 +74,7 @@ A **multimap** maps each key to one or more values, unlike a standard `Dictionar
   - Allocation-conscious `Values` struct enumeration
 - **Comprehensive NUnit 5 test suite**:
   - **9,112 total test executions** (2,278 per framework) running on **net11.0**, **net10.0**, **net9.0**, and **net8.0**
-  - **97.66% line coverage**, **93.71% branch coverage**, **98.84% method coverage** (fresh 2026-12-10 Coverlet metrics)
+  - **97.62%-97.66% line coverage**, **93.62%-93.71% branch coverage**, and **98.84% method coverage** (revalidated separately per TFM with Coverlet on 2026-12-11)
   - Covers all implementations, interfaces, edge cases, boundary conditions, concurrent stress tests, cancellation-token scenarios, exception handling, and FsCheck property invariants
   - Includes BenchmarkDotNet baseline-vs-batched RemoveRange regression benchmarks for 100 and 1000 pairs
   - **High code coverage** measured with Coverlet (see [📄 Testing](#testing) for the latest report)
@@ -103,43 +103,58 @@ MultiMap/
 │   │   ├── IMultiMap.cs                      # Synchronous mutable contract
 │   │   └── IMultiMapAsync.cs                 # Async mutable contract
 │   ├── Entities/
-│   │   ├── MultiMapBase.cs                   # Abstract dictionary-backed base for MultiMapList/Set/Sorted/Concurrent
-│   │   ├── MultiMapBase.ValuesCollection.cs  # Nested ValuesCollection enumerator (partial)
-│   │   ├── MultiMapBase.ValuesEnumerator.cs  # Nested ValuesEnumerator struct (partial)
-│   │   ├── MultiMapOptions.cs                # Options records: MultiMapOptions (base), ConcurrentMultiMapOptions (extends MultiMapOptions), SortedMultiMapOptions
-│   │   ├── ConcurrentMultiMapBase.cs         # Intermediate abstract base with Interlocked/Volatile count helpers for ConcurrentMultiMap
-│   │   ├── MultiMapList.cs                   # List-based (allows duplicates)
-│   │   ├── MultiMapSet.cs                    # HashSet-based (unique values)
+│   │   ├── MultiMapBase.cs                   # Shared dictionary-backed base for list/set/sorted implementations
+│   │   ├── MultiMapBase.ValuesCollection.cs  # Allocation-conscious nested value enumerable (partial)
+│   │   ├── MultiMapBase.ValuesEnumerator.cs  # Nested value enumerator struct (partial)
+│   │   ├── MultiMapOptions.cs                # Base, concurrent, and sorted construction options
+│   │   ├── ConcurrentMultiMapBase.cs         # Concurrent count coordination base
+│   │   ├── MultiMapList.cs                   # List-based; allows duplicates
+│   │   ├── MultiMapSet.cs                    # HashSet-based; unique values
 │   │   ├── SortedMultiMap.cs                 # SortedDictionary + SortedSet
-│   │   ├── ConcurrentSet.cs                  # Thread-safe set value collection for ConcurrentMultiMap
-│   │   ├── ConcurrentMultiMap.cs             # Nested ConcurrentDictionary, fully lock-free
-│   │   ├── MultiMapLock.cs                   # ReaderWriterLockSlim-based
-│   │   ├── MultiMapAsync.cs                  # SemaphoreSlim-based async shared core (partial)
-│   │   ├── MultiMapAsync.Constructors.cs     # Async constructors/options wiring (partial)
-│   │   ├── MultiMapAsync.Read.cs             # Async read API surface (partial)
-│   │   ├── MultiMapAsync.Write.cs            # Async write + set-operation API surface (partial)
-│   │   ├── MultiMapAsync.Enumeration.cs      # Async/sync enumeration + equality members (partial)
-│   │   └── MultiMapAsync.SetOperations.cs    # Async set-algebra query members (partial)
+│   │   ├── ConcurrentSet.cs                  # Concurrent set used by ConcurrentMultiMap
+│   │   ├── ConcurrentMultiMap.cs             # ConcurrentDictionary-based implementation
+│   │   ├── MultiMapLock.cs                   # ReaderWriterLockSlim core
+│   │   ├── MultiMapLock.Constructors.cs      # Lock constructors and options
+│   │   ├── MultiMapLock.Read.cs              # Lock-based reads
+│   │   ├── MultiMapLock.Write.cs             # Lock-based mutations and cancellation
+│   │   ├── MultiMapLock.Enumeration.cs      # Enumeration, equality, copy, disposal
+│   │   ├── MultiMapLock.SetOperations.cs     # Set operations and queries
+│   │   ├── MultiMapAsync.cs                  # Async core
+│   │   ├── MultiMapAsync.Constructors.cs     # Async constructors and options
+│   │   ├── MultiMapAsync.Read.cs             # Async reads
+│   │   ├── MultiMapAsync.Write.cs            # Async mutations and set operations
+│   │   ├── MultiMapAsync.Enumeration.cs     # Async enumeration, equality, disposal
+│   │   └── MultiMapAsync.SetOperations.cs    # Async set queries
+│   ├── Generation/
+│   │   └── ComparableGenerationAttribute.cs  # Opt-in source-generator marker
 │   └── Helpers/
-│       ├── Guard.cs                          # Internal argument-validation helpers: `NotNullMessage` (custom-message null check), `NotNullReturn` (null-check + return for ctor chaining); simple null checks use inline `ArgumentNullException.ThrowIfNull`
-│       ├── Polyfills.cs                      # Single home for all version-gated conditionals (HashSet<T>.AsReadOnly on .NET 10+)
-│       ├── AsyncReaderWriterLock.cs          # Internal readers-writer semaphore helper used by MultiMapAsync
-│       ├── MultiMapEqualityHelper.cs         # Internal shared equality comparison helper for multimap implementations
-│       ├── MultiMapHelper.cs                 # Partial — class doc + internal hash utilities (Scramble, ComputeUnorderedHash)
-│       ├── MultiMapHelper.SetOperations.cs   # Partial — Union, Intersect, ExceptWith, SymmetricExceptWith (sync/async)
-│       └── MultiMapHelper.QueryExtensions.cs # Partial — IsSubsetOf, IsSupersetOf, Overlaps, SetEquals (sync/async)
-├── MultiMap.Tests/                           # Unit tests (NUnit 5, multi-targeted: net11.0, net10.0, net9.0, and net8.0)
+│       ├── Guard.cs                          # Internal argument-validation helpers
+│       ├── Polyfills.cs                      # Multi-target framework polyfills
+│       ├── AsyncReaderWriterLock.cs          # Async reader-writer protocol helper
+│       ├── MultiMapEqualityHelper.cs         # Shared content-equality helper
+│       ├── MultiMapHelper.cs                 # Set-operation helper shell and hashing utilities
+│       ├── MultiMapHelper.SetOperations.cs   # Sync/async mutation helpers
+│       └── MultiMapHelper.QueryExtensions.cs # Sync/async set-query helpers
+├── MultiMap.SourceGenerator/                 # Roslyn incremental source generator packaged as an analyzer
+│   ├── ComparableGenerationGenerator.cs      # Generated comparison implementation
+│   └── MultiMap.SourceGenerator.csproj
+├── MultiMap.Tests/                           # NUnit 5 tests, multi-targeted to net11.0/net10.0/net9.0/net8.0
 ├── MultiMap.Demo/                            # Console demo application
 │   ├── Program.cs                            # Demo entry point
 │   └── TestDataHelper.cs                     # Sample data factory for demos
 └── BenchmarkSuite/                           # BenchmarkDotNet performance benchmarks
+    ├── MultiMapBenchmarks.cs                 # Core synchronous benchmarks
+    ├── MultiMapLockBenchmarks.cs             # Lock-based benchmarks
+    ├── MultiMapAsyncBenchmarks.cs            # Async benchmarks
+    ├── SourceGeneratorBenchmarks.cs          # Enumeration and generated comparison benchmarks
+    └── RemoveRangeRegressionBenchmarks.cs    # Baseline-versus-batched removal regression suite
 ```
 
 ## Interfaces
 
 ### Interface Hierarchy
 
-The synchronous pair is `IReadOnlyMultiMap<TKey, TValue> → IMultiMap<TKey, TValue>`; the asynchronous pair is `IReadOnlyMultiMapAsync<TKey, TValue> → IMultiMapAsync<TKey, TValue>`. The read-only interfaces define retrieval, enumeration, counts, containment, and equality contracts; the mutable interfaces add add/remove, range, set, and clear operations.
+The synchronous pair is `IReadOnlyMultiMap<TKey, TValue> → IMultiMap<TKey, TValue>`; the asynchronous pair is `IReadOnlyMultiMapAsync<TKey, TValue> → IMultiMapAsync<TKey, TValue>`. The read-only interfaces define retrieval, enumeration, counts, containment, and equality contracts; the mutable interfaces add add/remove, range, and clear operations. Set algebra is supplied by `MultiMapHelper` extension methods.
 
 ### `IReadOnlyMultiMap<TKey, TValue>`
 
@@ -194,6 +209,7 @@ Asynchronous read-only multimap interface. Extends `IAsyncEnumerable<KeyValuePai
 | `GetKeysAsync()` | `ValueTask<IEnumerable<TKey>>` | Gets all keys |
 | `GetValuesCountAsync(key)` | `ValueTask<int>` | Gets count of values for a key |
 | `GetValuesAsync()` | `ValueTask<IEnumerable<TValue>>` | Gets all values across all keys |
+| `Equals(other)` | `bool` | Compares map contents through the `IEquatable` read-only contract |
 
 ### `IMultiMapAsync<TKey, TValue>`
 
@@ -212,6 +228,7 @@ Asynchronous multimap interface. Extends `IReadOnlyMultiMapAsync<TKey, TValue>`.
 | `RemoveWhereAsync(key, predicate)` | `ValueTask<int>` | Asynchronously removes values matching predicate; returns count removed |
 | `RemoveKeyAsync(key)` | `ValueTask<bool>` | Asynchronously removes a key |
 | `ClearAsync()` | `Task` | Asynchronously clears all entries |
+| `EqualsAsync(obj)` / `EqualsAsync(other, token)` | `ValueTask<bool>` | Compares map contents asynchronously |
 
 **Inherited from `IReadOnlyMultiMapAsync`:** `GetAsync`, `GetOrDefaultAsync`, `TryGetAsync`, `ContainsKeyAsync`, `ContainsAsync`, `GetCountAsync`, `GetKeyCountAsync`, `GetKeysAsync`, `GetValuesCountAsync`, `GetValuesAsync`
 
@@ -244,9 +261,9 @@ Extends `MultiMapBase<TKey, TValue, SortedSet<TValue>>`. Uses `SortedDictionary<
 
 **Constructors:** `()`, `(IComparer<TKey>? keyComparer)`, `(IComparer<TValue>? valueComparer)`, `(IComparer<TKey>? keyComparer, IComparer<TValue>? valueComparer)`, `(SortedMultiMapOptions<TKey, TValue> options)`
 
-### `ConcurrentMultiMap<TKey, TValue>` — Fully Lock-Free Concurrent
+### `ConcurrentMultiMap<TKey, TValue>` — Concurrent Collections
 
-Extends `ConcurrentMultiMapBase<TKey, TValue, ConcurrentSet<TValue>>` (which in turn extends `MultiMapBase`). Uses `ConcurrentDictionary<TKey, ConcurrentSet<TValue>>` for fully lock-free concurrent access — no explicit locks are held for per-key operations. `Count` and `KeyCount` are **O(1)**, backed by `_count` and `_keyCount` fields maintained via `Interlocked` in every mutating path. `Keys` and `Values` are **lazy iterators** that yield directly from the live dictionary (call `.ToList()` / `.ToArray()` when a stable snapshot is needed). Suitable for high-concurrency scenarios.
+Extends `ConcurrentMultiMapBase<TKey, TValue, ConcurrentSet<TValue>>` (which in turn extends `MultiMapBase`). It uses nested `ConcurrentDictionary`-backed storage and does not introduce application-level per-key locks. The framework's concurrent collections may still coordinate internally. `Count` and `KeyCount` are **O(1)**, backed by `_count` and `_keyCount` fields maintained via `Interlocked` in every mutating path. `Keys` and `Values` are lazy iterators over the live dictionary; call `.ToList()` / `.ToArray()` when a point-in-time snapshot is needed for application logic.
 
 > **Note:** `ConcurrentMultiMap` does **not** implement `IDisposable`. Unlike `MultiMapLock` (which disposes a `ReaderWriterLockSlim`) and `MultiMapAsync` (which disposes two `SemaphoreSlim` instances), `ConcurrentMultiMap` owns no disposable resources — the underlying `ConcurrentDictionary` requires no explicit cleanup.
 
@@ -266,7 +283,7 @@ Implements `IMultiMap` and `IDisposable`. Uses `ReaderWriterLockSlim` to allow c
 
 Implements `IMultiMapAsync`, `IDisposable`, and `IAsyncDisposable`.
 
-> **Locking protocol:** Two `SemaphoreSlim(1,1)` instances implement a custom readers-writer protocol with **reader preference** (writers can starve under sustained reader pressure; see 📄 [ADR-001](https://github.com/TigoS/MultiMap/blob/master/Docs/ADRs/ADR-001.md)). `_writeLock` is held exclusively by every mutating operation **and** by the *first* reader for as long as any reader is active. `_readerLock` guards the `_activeReaders` counter and is held only for the brief increment/decrement critical section. Key invariants: (1) a writer blocks until `_activeReaders` reaches 0 and `_writeLock` is released by the last reader; (2) the first reader blocks if a writer currently holds `_writeLock`; (3) every operation has a non-blocking fast path (`Wait(0)`) that avoids a heap-allocated continuation when there is no contention.
+> **Locking protocol:** Two `SemaphoreSlim(1,1)` instances implement a custom readers-writer protocol with **reader preference** (writers can starve under sustained reader pressure; see 📄 [ADR-001](https://github.com/TigoS/MultiMap/blob/master/Docs/ADRs/ADR-001-MultiMapAsync-Reader-Writer-Protocol.md)). `_writeLock` is held exclusively by every mutating operation **and** by the *first* reader for as long as any reader is active. `_readerLock` guards the `_activeReaders` counter and is held only for the brief increment/decrement critical section. Key invariants: (1) a writer blocks until `_activeReaders` reaches 0 and `_writeLock` is released by the last reader; (2) the first reader blocks if a writer currently holds `_writeLock`; (3) every operation has a non-blocking fast path (`Wait(0)`) that avoids a heap-allocated continuation when there is no contention.
 
 > **Note:** The primary constructor is `MultiMapAsync(int capacity, IEqualityComparer<TKey>? keyComparer, IEqualityComparer<TValue>? valueComparer)`; all other constructor overloads delegate to it.
 
@@ -279,7 +296,7 @@ Implements `IMultiMapAsync`, `IDisposable`, and `IAsyncDisposable`.
 | `MultiMapList` | `IMultiMap` | ❌ No | ✅ Yes | ❌ No | O(1) |
 | `MultiMapSet` | `IMultiMap` | ❌ No | ❌ No | ❌ No | O(1) |
 | `SortedMultiMap` | `IMultiMap` | ❌ No | ❌ No | ✅ Yes | O(1) |
-| `ConcurrentMultiMap` | `IMultiMap` | ✅ Lock-free | ❌ No | ❌ No | O(1) |
+| `ConcurrentMultiMap` | `IMultiMap` | ✅ ConcurrentDictionary-based | ❌ No | ❌ No | O(1) |
 | `MultiMapLock` | `IMultiMap` | ✅ RW Lock | ❌ No | ❌ No | O(1) |
 | `MultiMapAsync` | `IMultiMapAsync` | ✅ Semaphore | ❌ No | ❌ No | O(1) |
 
@@ -290,7 +307,7 @@ Implements `IMultiMapAsync`, `IDisposable`, and `IAsyncDisposable`.
 | `MultiMapList` | `Dictionary<TKey, List<TValue>>` | `List<TValue>` | O(1) amortized add; allows duplicate values |
 | `MultiMapSet` | `Dictionary<TKey, HashSet<TValue>>` | `HashSet<TValue>` | O(1) add/contains; enforces unique values |
 | `SortedMultiMap` | `SortedDictionary<TKey, SortedSet<TValue>>` | `SortedSet<TValue>` | O(log n) operations; keys & values sorted |
-| `ConcurrentMultiMap` | `ConcurrentDictionary<TKey, ConcurrentSet<TValue>>` | `ConcurrentSet<TValue>` | Fully lock-free via nested `ConcurrentDictionary`; `Count` and `KeyCount` are O(1) via `Interlocked`-maintained counters |
+| `ConcurrentMultiMap` | `ConcurrentDictionary<TKey, ConcurrentSet<TValue>>` | `ConcurrentSet<TValue>` | Nested concurrent storage with no application-level locks; `Count` and `KeyCount` use `Interlocked`-maintained counters |
 | `MultiMapLock` | `Dictionary<TKey, HashSet<TValue>>` | `HashSet<TValue>` | Protected by `ReaderWriterLockSlim` |
 | `MultiMapAsync` | `Dictionary<TKey, HashSet<TValue>>` | `HashSet<TValue>` | Protected by an internal `AsyncReaderWriterLock` built on two `SemaphoreSlim(1,1)` instances (`_writeLock` + `_readerLock`) |
 
@@ -315,7 +332,7 @@ Implements `IMultiMapAsync`, `IDisposable`, and `IAsyncDisposable`.
 | Single-threaded + unique values | `MultiMapSet` | General purpose, unique values | Fast O(1) lookups with uniqueness guarantee |
 | Single-threaded + duplicates OK | `MultiMapList` (fastest) | Duplicate values needed | Only implementation allowing duplicate values per key |
 | Single-threaded + sorted values | `SortedMultiMap` | Sorted enumeration / range queries | Maintains key and value ordering |
-| Multi-threaded + lock-free | `ConcurrentMultiMap` | High-concurrency, many threads | Fully lock-free via nested `ConcurrentDictionary`; no contention under concurrent reads/writes |
+| Multi-threaded + concurrent collections | `ConcurrentMultiMap` | High-concurrency, many threads | Nested concurrent storage; no explicit application-level locking |
 | Multi-threaded + reader-heavy | `MultiMapLock` | Read-heavy, occasional writes | RW lock allows concurrent readers |
 | Async workloads | `MultiMapAsync` | Async / I/O-bound code | `SemaphoreSlim` works with `async`/`await` |
 
@@ -442,7 +459,7 @@ See [📄 Testing](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md
 
 ## Benchmarks
 
-See [📄 Benchmarks](https://github.com/TigoS/MultiMap/blob/master/Docs/Benchmarks.md) for the full 239-case suite. In the fresh 4.0 run, set-backed struct `Values` enumeration measured **2.771 μs / 3.98 KB**, versus **8.324 μs / 7.94 KB** for LINQ materialization. List-backed enumeration measured **2.610 μs / 3.98 KB**, and sorted-backed enumeration **9.031 μs / 15.09 KB**.
+See [📄 Benchmarks](https://github.com/TigoS/MultiMap/blob/master/Docs/Benchmarks.md) for the full 237-case suite recorded on 2026-12-10. Set-backed struct `Values` enumeration measured **2.771 μs / 3.98 KB**, versus **8.324 μs / 7.94 KB** for LINQ materialization. List-backed enumeration measured **2.610 μs / 3.98 KB**, and sorted-backed enumeration **9.031 μs / 15.09 KB**.
 
 ## Implementation Selection Guide
 
