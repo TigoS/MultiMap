@@ -5,7 +5,7 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Coverage](https://img.shields.io/badge/coverage-97.62--97.66%25%20line%20%7C%2093.62--93.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
 [![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
@@ -30,17 +30,17 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 
 ## Testing
 
-The library includes **9,112 unit-test executions** written with **NUnit 5**, running on **net11.0**, **net10.0**, **net9.0**, and **net8.0** (**2,278 per framework**). The fresh 2026-12-10 run completed with zero failures and zero skipped tests.
+The library includes **9,112 unit-test executions** written with **NUnit 5**, running on **net11.0**, **net10.0**, **net9.0**, and **net8.0** (**2,278 per framework**). The 2026-12-11 revalidation completed with zero failures and zero skipped tests.
 
 ```shell
-dotnet test
+dotnet test MultiMap.Tests/MultiMap.Tests.csproj --configuration Release
 ```
 
 ### Test Files and Fixtures
 
 | File | Fixture Classes | Notes |
 |---|---|---|
-| `ConcurrentMultiMap_UnitTests.cs` | `ConcurrentMultiMapTests`, `ConcurrentMultiMap_ConstructorAndBranchTests`, `ConcurrentMultiMap_AddRangeAndEqualsBranchTests`, `ConcurrentMultiMap_StressTests` | Lock-free concurrent implementation, constructor/branch gaps, stress |
+| `ConcurrentMultiMap_UnitTests.cs` | `ConcurrentMultiMapTests`, `ConcurrentMultiMap_ConstructorAndBranchTests`, `ConcurrentMultiMap_AddRangeAndEqualsBranchTests`, `ConcurrentMultiMap_StressTests` | Concurrent-dictionary implementation, constructor/branch gaps, stress |
 | `MultiMapAsync_UnitTests.cs` | `MultiMapAsyncTests`, `MultiMapAsync_GenericInterfaceEqualsTests`, `MultiMapAsync_StressTests` | Async implementation, generic-interface equality paths, stress |
 | `MultiMapBase_UnitTests.cs` | `MultiMapSetBaseTests`, `MultiMapListBaseTests`, `SortedMultiMapBaseTests`, `MultiMapBase_ExtraContractTests` | Shared base-class contract for all `MultiMapBase`-derived types |
 | `MultiMapBase_RemoveRangeBatching_UnitTests.cs` | `MultiMapBaseRemoveRangeBatchingTests` | Regression coverage for comparer-aware sorted-key grouping in batched `RemoveRange` |
@@ -48,6 +48,7 @@ dotnet test
 | `MultiMapHelper_UnitTests.cs` | `MultiMapHelperTests`, `MultiMapHelperWithMultiMapSetTests`, `MultiMapHelperWithSortedMultiMapTests`, `MultiMapHelperWithConcurrentMultiMapTests`, `MultiMapHelperWithMultiMapListTests`, `MultiMapHelperWithMultiMapLockTests`, `MultiMapHelperAsyncTests`, `MultiMapHelperWithSortedMultiMapEdgeCaseTests`, `MultiMapHelperWithConcurrentMultiMapEdgeCaseTests`, `MultiMapHelperWithMultiMapListEdgeCaseTests`, `MultiMapHelperWithMultiMapLockEdgeCaseTests`, `MultiMapHelper_IMultiMapOverloadsTests`, `MultiMapHelperExtensionAsyncTests` | `MultiMapHelper` sync/async extension methods across all implementations |
 | `MultiMapList_UnitTest.cs` | `MultiMapListTests`, `MultiMapList_ConstructorAndHashTests`, `MultiMapList_CoverageTests` | List-based implementation |
 | `MultiMapProperty_UnitTests.cs` | `MultiMapPropertyTests` | FsCheck/NUnit property tests for add/containment, distinct counts, and batched RemoveRange invariants |
+| `MultiMapOptions_UnitTests.cs` | `MultiMapOptionsTests` | Option records and constructor wiring for base, concurrent, lock, async, set, and sorted maps |
 | `MultiMapLock_UnitTests.cs` | `MultiMapLockTests`, `MultiMapLock_ExtraStressTests`, `MultiMapLock_StressTests`, `MultiMapLock_CancellationTokenTests`, `Guard_NotNullMessageTests` | RW-lock implementation, cancellation-token paths, stress |
 | `MultiMapSet_UnitTests.cs` | `MultiMapSetTests`, `MultiMapSet_ConstructorAndHashTests` | HashSet-based implementation |
 | `SortedMultiMap_UnitTests.cs` | `SortedMultiMapTests`, `SortedMultiMap_ConstructorAndHashTests` | Sorted implementation |
@@ -58,22 +59,22 @@ dotnet test
 Code coverage is collected with **Coverlet** (`coverlet.collector`) during `dotnet test`.
 
 ```shell
-dotnet test --collect:"XPlat Code Coverage"
+dotnet test MultiMap.Tests/MultiMap.Tests.csproj --configuration Release --collect:"XPlat Code Coverage"
 ```
 
-The 2026-12-10 run produced **97.66% line coverage**, **93.71% branch coverage**, and **98.84% method coverage** across all four target frameworks, with **2,305 of 2,360 lines**, **1,059 of 1,130 branches**, and **341 of 345 methods** covered.
+The 2026-12-11 per-target runs produced **97.62%-97.66% line coverage** (**2,304-2,305 of 2,360 lines**), **93.62%-93.71% branch coverage** (**1,058-1,059 of 1,130 branches**), and **98.84% method coverage** (**341 of 345 methods**) across the four target frameworks. `net9.0` reported the upper end; `net11.0`, `net10.0`, and `net8.0` reported the lower end.
 
-See [📄 Generated Testing Summary](GeneratedTestingSummary.md) for the full coverage report, including per-implementation highlights and extension-method test counts.
+See [📄 Generated Testing Summary](GeneratedTestingSummary.md) for the concise measured summary. The source Cobertura files are generated artifacts and are not tracked in the repository.
 
-#### Summary (each TFM; aggregated total, 2026-12-10)
+#### Summary (separate TFM runs, 2026-12-11)
 
-| Metric | Value | Rating |
+| Metric | Observed range | Rating |
 |---|---|---|
-| **Line coverage** | **97.66%** (2,305 / 2,360) | ⭐⭐⭐⭐⭐ |
-| **Branch coverage** | **93.71%** (1,059 / 1,130) | ⭐⭐⭐⭐⭐ |
+| **Line coverage** | **97.62%-97.66%** (2,304-2,305 / 2,360) | ⭐⭐⭐⭐⭐ |
+| **Branch coverage** | **93.62%-93.71%** (1,058-1,059 / 1,130) | ⭐⭐⭐⭐⭐ |
 | **Method coverage** | **98.84%** (341 / 345) | ⭐⭐⭐⭐⭐ |
 
-All four target frameworks produced the same library coverage totals. Coverage reports contain compiler-generated async state-machine/helper classes; the remaining four uncovered methods are slow-path async internals.
+Coverage reports contain compiler-generated async state-machine/helper classes; the remaining four uncovered methods are slow-path async internals.
 
 #### Coverage Highlights
 
@@ -89,7 +90,7 @@ All four target frameworks produced the same library coverage totals. Coverage r
 | `MultiMapLock<TKey, TValue>` | 95.38% line coverage in its main aggregate partial; synchronization branches remain the primary misses | ██████████ |
 
 > **Notes:**
-> - The 2026-12-10 Coverlet run covers **2,305 of 2,360 lines**, **1,059 of 1,130 branches**, and **341 of 345 methods**.
+> - The 2026-12-11 Coverlet runs cover **2,304-2,305 of 2,360 lines**, **1,058-1,059 of 1,130 branches**, and **341 of 345 methods**, depending on TFM.
 > - The matrix reports **2,278/2,278 tests** passing on each TFM and **9,112 executions** total.
 > - Remaining misses are concentrated in slow-path async implementations and defensive/concurrency branches; no functional gap is indicated by the current suite.
 
@@ -132,7 +133,8 @@ Each implementation is tested across the following categories:
 | **Equality & Hashing** | Custom equality comparers, hash collisions | Value type and reference type behavior |
 | **Set Operations** | Union, Intersect, ExceptWith, SymmetricExceptWith, IsSubsetOf, IsSupersetOf, Overlaps, SetEquals | Overlapping/disjoint maps, self-operations, empty inputs, read-only queries |
 | **Property-Based Testing** | FsCheck/NUnit generated invariants | Add/containment, distinct counts, RemoveRange duplicates, and remaining-pair behavior |
-| **Benchmark Regression** | BenchmarkDotNet baseline comparison | Item-by-item versus batched RemoveRange for 100 and 1000 pairs |
+
+The separate `BenchmarkSuite` project retains an item-by-item versus batched `RemoveRange` benchmark for 100 and 1,000 pairs. It is performance-regression evidence, not part of the NUnit test matrix.
 
 ### Current Coverage Distribution
 
