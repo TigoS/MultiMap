@@ -5,7 +5,7 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Coverage](https://img.shields.io/badge/coverage-97.62--97.66%25%20line%20%7C%2093.62--93.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
 [![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
@@ -35,22 +35,22 @@ This guide helps you quickly pick the right MultiMap type for your scenario.
 | Single-threaded, fastest writes, allow duplicates | **MultiMapList** | O(1) append and no uniqueness checks |
 | Single-threaded, unique values | **MultiMapSet** | Hash-based uniqueness with solid write/read performance |
 | Single-threaded, sorted values | **SortedMultiMap** | Keeps values ordered |
-| Multi-threaded, lock-free access | **ConcurrentMultiMap** | Concurrent dictionary + concurrent set behavior |
-| Multi-threaded, reader-heavy workload | **MultiMapLock** | ReaderWriterLockSlim favors readers |
+| Multi-threaded, concurrent collection access | **ConcurrentMultiMap** | Nested concurrent dictionaries with no explicit application-level locking |
+| Multi-threaded, reader-heavy workload | **MultiMapLock** | ReaderWriterLockSlim permits concurrent readers while serializing writes |
 | Async-first workload | **MultiMapAsync** | Async API surface with cancellation support |
 
 ## Detailed Comparison
 
 ### Add Performance (5,000 pairs)
 
-- MultiMapList: 46,949 ns
-- MultiMapSet: 81,379 ns
-- MultiMapLock: 123,190 ns
-- MultiMapAsync: 185,584 ns
-- ConcurrentMultiMap: 202,077 ns
-- SortedMultiMap: 845,301 ns
+- MultiMapList: 40.22 µs
+- MultiMapSet: 66.35 µs
+- MultiMapLock: 127.78 µs
+- ConcurrentMultiMap: 215.33 µs
+- MultiMapAsync: 231.30 µs
+- SortedMultiMap: 790.53 µs
 
-> See [Benchmarks](https://github.com/TigoS/MultiMap/blob/master/Docs/Benchmarks.md) for full benchmark details.
+These 2026-12-10 means came from the BenchmarkDotNet 0.15.8 ShortRun suite on .NET 10.0.16. See [📄 Benchmarks](https://github.com/TigoS/MultiMap/blob/master/Docs/Benchmarks.md) for the full environment, workload, and hardware-sensitive results.
 
 ## Best Use Cases
 
@@ -87,10 +87,10 @@ Avoid when:
 
 Use when:
 - multiple threads add/remove concurrently
-- lock-free style access is preferred
+- concurrent collections and no explicit application-level locking fit the workload
 
 Avoid when:
-- workload is mostly reads and lock-free overhead is unnecessary
+- the workload is mostly reads and the concurrent-collection overhead is unnecessary
 
 ### MultiMapLock
 
@@ -133,4 +133,4 @@ var map = new MultiMapSet<string, int>(
     });
 ```
 
-Typical impact: 10-20% faster in large key-set scenarios.
+Pre-sizing trades earlier memory allocation for fewer dictionary growth operations. Measure the target workload before relying on a performance improvement; the repository does not currently publish a capacity-specific benchmark.

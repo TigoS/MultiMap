@@ -5,7 +5,7 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Coverage](https://img.shields.io/badge/coverage-97.62--97.66%25%20line%20%7C%2093.62--93.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
 [![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
@@ -201,7 +201,7 @@ This is a **soft deprecation** — existing call sites continue to compile and r
 
 - **`MultiMapAsync` typed equality:**
 
-- **`ConcurrentMultiMap` is now fully lock-free:** The internal storage changed from `ConcurrentDictionary<TKey, HashSet<TValue>>` with per-key locking and an `Interlocked` counter to `ConcurrentDictionary<TKey, ConcurrentDictionary<TValue, byte>>`. All per-key read and write operations are now lock-free. `Count` and `KeyCount` are **O(1)** — backed by `_count` and `_keyCount` fields updated via `Interlocked` in every mutating path.
+- **`ConcurrentMultiMap` removed explicit per-key locking:** The internal storage changed from `ConcurrentDictionary<TKey, HashSet<TValue>>` with application-level per-key locking and an `Interlocked` counter to nested concurrent dictionaries. The BCL concurrent collections may still synchronize internally. `Count` and `KeyCount` are **O(1)** fields updated via `Interlocked` in mutating paths.
 
 - **`SymmetricExceptWith` optimization for `IMultiMap`:** The `IMultiMap` overload now uses a per-key lookup dictionary (same strategy as the `ISimpleMultiMap` overload) to avoid redundant lock acquisitions when multiple entries share the same key.
 
@@ -284,14 +284,14 @@ map.AddRange(items);  // No return value
 int added = map.AddRange(items);  // Returns number of pairs actually added
 ```
 
-**`AddRangeAsync` return type changed from `Task` to `Task<int>` (v1.0.11):**
+**`AddRangeAsync` changed from `Task` to a counted task in v1.0.11 (and currently uses `ValueTask<int>`):**
 
 **Before (v1.0.8–1.0.10):** `AddRangeAsync` returned `Task`
 ```csharp
 await map.AddRangeAsync(items);  // No return value
 ```
 
-**After (v1.0.11):** `AddRangeAsync` returns `Task<int>` — the count of successfully added pairs
+**At v1.0.11:** `AddRangeAsync` returned `Task<int>` — the count of successfully added pairs. In the current 4.0 API, the equivalent member returns `ValueTask<int>`.
 ```csharp
 int added = await map.AddRangeAsync(items);  // Returns number of pairs actually added
 ```
@@ -307,11 +307,11 @@ int added = await map.AddRangeAsync(items);  // Returns number of pairs actually
 
 2. **Update call sites:**
    - If you ignored the return value, no changes are needed — the call still compiles
-   - If you assigned the result or passed it to a method expecting `void`/`Task`, update to handle the `int`/`Task<int>` return type
+   - If you assigned the result or passed it to a method expecting `void`/`Task`, update it for the counted v1.0.11 result
 
 3. **If you implement `IMultiMap` or `IMultiMapAsync` directly:**
-   - Change your `AddRange(IEnumerable<KeyValuePair<TKey, TValue>>)` signature from `void` to `int`
-   - Change your `AddRangeAsync(IEnumerable<KeyValuePair<TKey, TValue>>)` signature from `Task` to `Task<int>`
+   - For the v1.0.11 contract, change `AddRange(IEnumerable<KeyValuePair<TKey, TValue>>)` from `void` to `int`
+   - For the v1.0.11 contract, change `AddRangeAsync(IEnumerable<KeyValuePair<TKey, TValue>>)` from `Task` to `Task<int>`; current 4.0 implementations use `ValueTask<int>`
 
 #### Compatibility
 
@@ -352,7 +352,7 @@ Version 1.0.8 adds new properties, methods, and bulk operations to `IReadOnlyMul
 
 | Member | Type | Description |
 |---|---|---|
-| `AddRangeAsync(items)` | `Task<int>` | Async bulk insert from `IEnumerable<KeyValuePair>`; returns count added |
+| `AddRangeAsync(items)` | Historical `Task<int>`; current 4.0 `ValueTask<int>` | Async bulk insert from `IEnumerable<KeyValuePair>`; returns count added |
 | `RemoveRangeAsync(items)` | `ValueTask<int>` | Async bulk removal; returns count removed |
 | `RemoveWhereAsync(key, predicate)` | `ValueTask<int>` | Async conditional removal by predicate |
 
@@ -480,7 +480,7 @@ Version 1.0.7 introduced a new interface hierarchy with read-only base interface
 **Before (v1.0.6 and earlier):**
 - 3 interfaces: `ISimpleMultiMap`, `IMultiMap`, `IMultiMapAsync`
 
-**After (v1.0.7+):**
+**After v1.0.7 (historical 1.0.7 hierarchy, not the current 4.0 surface):**
 - 6 interfaces organized in a hierarchy:
   - `IReadOnlySimpleMultiMap` (base read-only)
   - `IReadOnlyMultiMap` extends `IReadOnlySimpleMultiMap`

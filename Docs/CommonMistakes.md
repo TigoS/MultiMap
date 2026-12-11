@@ -5,7 +5,7 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Coverage](https://img.shields.io/badge/coverage-97.62--97.66%25%20line%20%7C%2093.62--93.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
 [![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
@@ -53,14 +53,14 @@ foreach (var value in snapshot)
 
 ### 2. Using SortedMultiMap with Incompatible Comparers
 
+A custom `SortedMultiMap` value comparer must implement both `IComparer<TValue>` and `IEqualityComparer<TValue>`. The ordering comparer must use the same equality semantics as the equality comparer.
+
 Wrong:
 
 ```csharp
-var map = new SortedMultiMap<string, int>(
-    null,
-    Comparer<int>.Create((a, b) => b.CompareTo(a))
-);
-// Throws ArgumentException
+var orderingOnly = Comparer<int>.Create((a, b) => b.CompareTo(a));
+var map = new SortedMultiMap<string, int>(null, orderingOnly);
+// Throws ArgumentException because orderingOnly is not an IEqualityComparer<int>.
 ```
 
 Correct:
@@ -76,25 +76,28 @@ public sealed class DescendingIntComparer : IComparer<int>, IEqualityComparer<in
 var map = new SortedMultiMap<string, int>(null, new DescendingIntComparer());
 ```
 
-### 3. Relying on ConcurrentMultiMap Count for Control Flow
+### 3. Treating ConcurrentMultiMap Count as an Atomic Precondition
 
 Wrong:
 
 ```csharp
 if (map.Count > 0)
 {
-    ProcessValue(map.Values.First()); // race-prone
+    ProcessValue(map.Values.First()); // map may be empty by the time Values is enumerated
 }
 ```
 
-Correct:
+Correct for code that needs a stable application snapshot:
 
 ```csharp
-if (!map.IsEmpty)
+var snapshot = map.ToArray();
+if (snapshot.Length > 0)
 {
-    // proceed with a safer path
+    ProcessValue(snapshot[0].Value);
 }
 ```
+
+`ConcurrentMultiMap` does not expose an `IsEmpty` member. Concurrent enumeration and the `Count` value are weakly consistent; a snapshot may also become stale as soon as other threads mutate the map. Use external coordination when the application requires an atomic check-and-process operation.
 
 ### 4. Not Disposing MultiMapLock or MultiMapAsync
 
