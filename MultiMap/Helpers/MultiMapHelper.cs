@@ -10,7 +10,7 @@ namespace MultiMap.Helpers;
 /// <list type="bullet">
 ///   <item><description><see cref="MultiMapHelper"/> (this file) — internal hash utilities used by entity implementations.</description></item>
 ///   <item><description><c>MultiMapHelper.SetOperations.cs</c> — mutating set operations: <c>Union</c>, <c>Intersect</c>, <c>ExceptWith</c>, <c>SymmetricExceptWith</c> for <see cref="Interfaces.IMultiMap{TKey,TValue}"/> and <see cref="Interfaces.IMultiMapAsync{TKey,TValue}"/>.</description></item>
-///   <item><description><c>MultiMapHelper.QueryExtensions.cs</c> — read-only set algebra queries: <c>IsSubsetOf</c>, <c>IsSupersetOf</c>, <c>Overlaps</c>, <c>SetEquals</c> for all three families.</description></item>
+///   <item><description><c>MultiMapHelper.QueryExtensions.cs</c> — read-only set algebra queries: <c>IsSubsetOf</c>, <c>IsSupersetOf</c>, <c>Overlaps</c>, <c>SetEquals</c> for <see cref="Interfaces.IMultiMap{TKey,TValue}"/> and <see cref="Interfaces.IMultiMapAsync{TKey,TValue}"/>.</description></item>
 /// </list>
 /// </remarks>
 public static partial class MultiMapHelper
