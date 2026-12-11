@@ -5,7 +5,7 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.66%25%20line%20%7C%2093.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Coverage](https://img.shields.io/badge/coverage-97.62--97.66%25%20line%20%7C%2093.62--93.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
 [![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
@@ -66,8 +66,8 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 
 **Tests and Coverage**
 
-- Fresh Coverlet run across **net11.0**, **net10.0**, **net9.0**, and **net8.0** reports **2,278 tests per TFM** and **9,112 matrix executions**, with zero failures.
-- Aggregate coverage is **97.66% line** (2,305/2,360), **93.71% branch** (1,059/1,130), and **98.84% method** (341/345).
+- The 2026-12-11 Coverlet revalidation across **net11.0**, **net10.0**, **net9.0**, and **net8.0** reports **2,278 tests per TFM** and **9,112 matrix executions**, with zero failures and skips.
+- Per-TFM coverage ranges from **97.62%-97.66% line** (2,304-2,305/2,360), **93.62%-93.71% branch** (1,058-1,059/1,130), and **98.84% method** (341/345).
 
 **Documentation and Benchmarks**
 
@@ -158,11 +158,6 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 - Added `Docs/CommonMistakes.md` and moved practical pitfalls/guidance from `README.md`.
 - Added `Docs/ADRs/ADR_README.md` and `Docs/ADRs/ADR-001-MultiMapAsync-Reader-Writer-Protocol.md`.
 - Simplified `README.md` to keep quick-start usage while linking to dedicated long-form documentation pages.
-- Expanded `.editorconfig` with additional C# style rules for improved code consistency and developer guidance:
-  - `csharp_style_prefer_simple_using_statement = true:suggestion` — Encourages simple `using` statements for better readability.
-  - `csharp_style_inlined_variable_declaration = true:suggestion` — Promotes inline variable declarations.
-  - `dotnet_diagnostic.CS1591.severity = warning` — Enforces XML documentation on public members for better API discoverability.
-  - `csharp_style_namespace_declarations = file_scoped:warning` — Encourages file-scoped namespaces (C# 10+) for cleaner code organization.
 - These analyzer rules are non-breaking and serve as development-time guidance only; no API changes were introduced.
 
 **Benchmark Refresh**
