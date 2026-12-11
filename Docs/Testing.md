@@ -5,8 +5,8 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.62--97.66%25%20line%20%7C%2093.62--93.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.00--97.06%25%20line%20%7C%2093.45--93.54%25%20branch%20%7C%2097.71%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9116%2F9116%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
 [![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
@@ -30,7 +30,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 
 ## Testing
 
-The library includes **9,112 unit-test executions** written with **NUnit 5**, running on **net11.0**, **net10.0**, **net9.0**, and **net8.0** (**2,278 per framework**). The 2026-12-11 revalidation completed with zero failures and zero skipped tests.
+The library includes **9,116 unit-test executions** written with **NUnit 5**, running on **net11.0**, **net10.0**, **net9.0**, and **net8.0** (**2,279 per framework**). The 2026-12-11 revalidation completed with zero failures and zero skipped tests.
 
 ```shell
 dotnet test MultiMap.Tests/MultiMap.Tests.csproj --configuration Release
@@ -62,7 +62,7 @@ Code coverage is collected with **Coverlet** (`coverlet.collector`) during `dotn
 dotnet test MultiMap.Tests/MultiMap.Tests.csproj --configuration Release --collect:"XPlat Code Coverage"
 ```
 
-The 2026-12-11 per-target runs produced **97.62%-97.66% line coverage** (**2,304-2,305 of 2,360 lines**), **93.62%-93.71% branch coverage** (**1,058-1,059 of 1,130 branches**), and **98.84% method coverage** (**341 of 345 methods**) across the four target frameworks. `net9.0` reported the upper end; `net11.0`, `net10.0`, and `net8.0` reported the lower end.
+The 2026-12-11 per-target runs produced **97.00%-97.06% line coverage** (**3,528-3,530 of 3,637 lines**), **93.45%-93.54% branch coverage** (**1,056-1,057 of 1,130 branches**), and **97.71% method coverage** (**341 of 349 methods**) across the four target frameworks. `net11.0` reported the upper end; `net10.0`, `net9.0`, and `net8.0` reported the lower end.
 
 See [📄 Generated Testing Summary](GeneratedTestingSummary.md) for the concise measured summary. The source Cobertura files are generated artifacts and are not tracked in the repository.
 
@@ -70,28 +70,28 @@ See [📄 Generated Testing Summary](GeneratedTestingSummary.md) for the concise
 
 | Metric | Observed range | Rating |
 |---|---|---|
-| **Line coverage** | **97.62%-97.66%** (2,304-2,305 / 2,360) | ⭐⭐⭐⭐⭐ |
-| **Branch coverage** | **93.62%-93.71%** (1,058-1,059 / 1,130) | ⭐⭐⭐⭐⭐ |
-| **Method coverage** | **98.84%** (341 / 345) | ⭐⭐⭐⭐⭐ |
+| **Line coverage** | **97.00%-97.06%** (3,528-3,530 / 3,637) | ⭐⭐⭐⭐⭐ |
+| **Branch coverage** | **93.45%-93.54%** (1,056-1,057 / 1,130) | ⭐⭐⭐⭐⭐ |
+| **Method coverage** | **97.71%** (341 / 349) | ⭐⭐⭐⭐⭐ |
 
-Coverage reports contain compiler-generated async state-machine/helper classes; the remaining four uncovered methods are slow-path async internals.
+Coverage reports contain compiler-generated async state-machine/helper classes; the remaining uncovered methods are concentrated in slow-path async and synchronization branches.
 
-#### Coverage Highlights
+#### Coverage Highlights (net11.0 sample run)
 
 | Area | Current result | Coverage |
 |---|---|---|
-| `MultiMapList<TKey, TValue>` | 59 / 59 lines; 18 / 18 branches | ██████████ |
-| `MultiMapSet<TKey, TValue>` | 75 / 75 lines; 22 / 22 branches | ██████████ |
-| `Guard` | 6 / 6 lines; 2 / 2 branches | ██████████ |
-| `MultiMapHelper` partials | 103 / 103 lines; 62 / 62 branches | ██████████ |
-| `AsyncReaderWriterLock` | 36 / 41 lines; 11 / 12 branches | █████████░ |
-| `ConcurrentMultiMap<TKey, TValue>` | 96.05% line coverage overall; concurrent iterator fully covered | ██████████ |
-| `MultiMapAsync<TKey, TValue>` | 97.19% line coverage on the main type; three generated slow-path methods remain unexercised | ██████████ |
-| `MultiMapLock<TKey, TValue>` | 95.38% line coverage in its main aggregate partial; synchronization branches remain the primary misses | ██████████ |
+| `MultiMapList<TKey, TValue>` | 85 / 85 lines; 18 / 18 branches | ██████████ |
+| `MultiMapSet<TKey, TValue>` | 102 / 102 lines; 24 / 26 branches | ██████████ |
+| `Guard` | 10 / 11 lines; 2 / 2 branches | █████████░ |
+| `MultiMapHelper` partials | 167 / 167 lines; 62 / 62 branches | ██████████ |
+| `AsyncReaderWriterLock` | 58 / 63 lines; 11 / 12 branches | █████████░ |
+| `ConcurrentMultiMap<TKey, TValue>` | 94.26% line coverage overall; concurrent iterator and key-count consistency paths covered | █████████░ |
+| `MultiMapAsync<TKey, TValue>` | 98.96% line coverage on the aggregate type; misses remain in rare slow paths | █████████░ |
+| `MultiMapLock<TKey, TValue>` | 96.38% line coverage on the aggregate type; synchronization branches remain the primary misses | █████████░ |
 
 > **Notes:**
-> - The 2026-12-11 Coverlet runs cover **2,304-2,305 of 2,360 lines**, **1,058-1,059 of 1,130 branches**, and **341 of 345 methods**, depending on TFM.
-> - The matrix reports **2,278/2,278 tests** passing on each TFM and **9,112 executions** total.
+> - The 2026-12-11 Coverlet runs cover **3,528-3,530 of 3,637 lines**, **1,056-1,057 of 1,130 branches**, and **341 of 349 methods**, depending on TFM.
+> - The matrix reports **2,279/2,279 tests** passing on each TFM and **9,116 executions** total.
 > - Remaining misses are concentrated in slow-path async implementations and defensive/concurrency branches; no functional gap is indicated by the current suite.
 
 Targeted regression groups cover constructor/comparer overloads, hash and equality branches, `ConcurrentSet` public surfaces, async general-interface paths, disposed-state guards, count/key/value mismatch branches, and concurrent remove/add stress.
@@ -116,7 +116,7 @@ Targeted regression groups cover constructor/comparer overloads, hash and equali
 
 | | |
 |---|---|
-| **Total** | **2,278 tests × 4 TFMs = 9,112 executions** |
+| **Total** | **2,279 tests × 4 TFMs = 9,116 executions** |
 
 ### Test Categories
 
@@ -138,7 +138,7 @@ The separate `BenchmarkSuite` project retains an item-by-item versus batched `Re
 
 ### Current Coverage Distribution
 
-The 2,278-test per-framework suite is organized by implementation, shared base contract, helper extensions, property tests, source generation, concurrency, cancellation, constructors, equality, and defensive branches. The removal of the legacy simplified API also removed its dedicated fixtures; the suite now tests only the six shipped implementations and four public interfaces.
+The 2,279-test per-framework suite is organized by implementation, shared base contract, helper extensions, property tests, source generation, concurrency, cancellation, constructors, equality, and defensive branches. The removal of the legacy simplified API also removed its dedicated fixtures; the suite now tests only the six shipped implementations and four public interfaces.
 
 Primary execution groups:
 
@@ -149,6 +149,6 @@ Primary execution groups:
 - Boundary conditions, equality/hash semantics, cancellation, disposal, stress, and concurrency
 - FsCheck property invariants and Roslyn source-generator behavior
 
-**Matrix total:** 2,278 tests × 4 TFMs = **9,112 passing executions**.
+**Matrix total:** 2,279 tests × 4 TFMs = **9,116 passing executions**.
 
-The coverage baseline is strong, but the remaining misses identify future-value tests rather than known functional defects: three generated async slow-path methods, async copy/get-or-add slow paths, and selected concurrency/guard branches.
+The coverage baseline is strong, but the remaining misses identify future-value tests rather than known functional defects: generated async slow-path methods, async copy/get-or-add slow paths, and selected concurrency/guard branches.
