@@ -1,18 +1,11 @@
 # MultiMap Solution Review: Executive Summary
 
-> ✅ **State Sync (2026-12-05):** This document was refreshed for v3.3.0 against the current codebase.
-> - Targets: **.NET 11 / 10 / 9 / 8** (`MultiMap.csproj`)
-> - Package version: **3.3.0**
-> - Tests: **2,445 unique tests**, **9,780 matrix executions**, **0 failures**
-> - Fresh aggregated coverage: **97.79% line**, **94.29% branch**, **98.95% method**
-> - Completed since the original January review: implementation/usage/mistakes docs, `GetOrAdd`/`CopyTo` APIs (sync+async), `MultiMapEqualityHelper`, `AsyncReaderWriterLock`, `Directory.Build.props`, deterministic/CI build settings.
-> - Still open from prior recommendations: benchmark regression gates, `RemoveRange` batching optimization, CI security scanning.
+> **State Sync: 2026-12-10** — Package **4.0.0**; obsolete SimpleMultiMap APIs removed.
 
-**Date:** 2026-12-05 (updated; original review: January 2026)
-**Reviewed:** Entire solution across 4 projects
-**Lines of Code:** ~5,500 (library) + ~15,000 (tests)
-**Test Coverage:** 97.79% line, 94.29% branch, 98.95% method
-**Status:** ✅ Production-Ready
+**Status:** ✅ Production-ready
+**Targets:** net11, net10, net9, net8
+**Public Interfaces:** 4
+**Concrete Implementations:** 6
 
 ---
 
@@ -21,15 +14,32 @@
 | Category | Rating | Notes |
 |----------|--------|-------|
 | **Code Quality** | ⭐⭐⭐⭐⭐ | Excellent patterns, nullable refs, SOLID principles |
-| **Testing** | ⭐⭐⭐⭐⭐ | 9,780 matrix test executions (2,445 per TFM), comprehensive coverage, stress tests, FsCheck properties |
-| **Documentation** | ⭐⭐⭐⭐☆ | Strong README/benchmarks; could add usage patterns |
+| **Testing** | ⭐⭐⭐⭐⭐ | 9,112 matrix test executions (2,278 per TFM), comprehensive coverage, stress tests, FsCheck properties |
+| **Documentation** | ⭐⭐⭐⭐⭐ | Strong README, testing, benchmarks, usage patterns, migration guide, implementation guide, release notes & ADR documentation |
 | **Architecture** | ⭐⭐⭐⭐⭐ | Clean interfaces, proper abstractions, no unnecessary complexity |
-| **Performance** | ⭐⭐⭐⭐☆ | Well-optimized; benchmarked; room for Span-based variants |
+| **Performance** | ⭐⭐⭐⭐⭐ | Well-optimized; benchmarked; Span-based variants |
 | **Maintainability** | ⭐⭐⭐⭐⭐ | Partial classes, clear organization, no code duplication |
 | **Security** | ⭐⭐⭐⭐☆ | No vulns identified; could add PoliCheck to CI/CD |
-| **DevX** | ⭐⭐⭐⭐☆ | Good; XML docs complete; could add usage patterns |
+| **DevX** | ⭐⭐⭐⭐⭐ | Well-documented; XML docs complete |
 
 **Overall:** ⭐⭐⭐⭐⭐ **Excellent** — Industry-standard quality
+
+---
+
+## Quality Metrics Summary
+
+| Metric | Value | Benchmark | Status |
+|--------|-------|-----------|--------|
+| Test Coverage (Lines) | 97.66% (2305/2360) | ≥ 80% | ✅ Excellent |
+| Test Coverage (Branch) | 93.71% (1059/1130) | ≥ 70% | ✅ Excellent |
+| Test Coverage (Method) | 98.84% (341/345) | ≥ 85% | ✅ Excellent |
+| Tests Passing | 9,112/9,112 across four TFMs | 100% | ✅ Perfect |
+| Benchmarks | 239/239 completed | 100% | ✅ Complete |
+| Static Analysis Issues | 0 | 0 | ✅ None |
+| Code Duplication | < 10 lines | Minimal | ✅ None |
+| Nullable Violations | 0 | 0 | ✅ None |
+| Security Issues | 0 | 0 | ✅ None |
+| Documentation Coverage | ~95% | ≥ 90% | ✅ Excellent |
 
 ---
 
@@ -38,7 +48,7 @@
 ### Strengths
 
 1. **No Critical Issues Found**
-   - Clean compilation, all 9,780 matrix executions pass
+   - Clean compilation, all 9,112 matrix executions pass
    - No null-safety violations or unsafe code
    - Proper resource disposal (IDisposable/IAsyncDisposable)
 
@@ -56,59 +66,15 @@
 
 4. **Performance-Conscious Design**
    - Benchmarked with BenchmarkDotNet
-   - Recent optimizations documented (v3.0.1+)
+   - Recent optimizations documented (v4.0.0+)
    - Race condition fix shows optimization mindset
    - Polyfills for multi-targeting
 
 5. **Modern C# Practices**
    - C# 14, nullable references, implicit usings
-   - Multi-target .NET 8/9/10
+   - Multi-target .NET 8/9/10/11
    - Async/await patterns properly used
    - No deprecated APIs
-
----
-
-## Recommended Improvements (By Priority)
-
-### High Priority - DONE
-- **Documentation:** Add "Implementation Selection Guide" (when to use which class)
-- **Testing:** Add benchmark regression tests to catch performance drops
-- **Performance:** Implement batching optimization in `RemoveRange` (similar to `AddRange`)
-
-**Effort:** 12 hours
-**Impact:** High
-
----
-
-### Medium Priority - DONE
-- **Documentation:** Add "Usage Patterns" and "Common Mistakes" guides
-- **Code Quality:** Extract `MultiMapEqualityHelper` to reduce duplication (~200 lines)
-- **Testing:** Add property-based tests with FsCheck
-
-**Effort:** 16 hours
-**Impact:** Medium-High
-
----
-
-### Low Priority (Nice-to-have) - IN PROGRESS
-- **Performance:** Add `TryGetSpan` overload for zero-allocation use cases
-- **Features:** Add `GetOrAdd` convenience methods
-- **Observability:** Add OpenTelemetry Activity support
-- **Build:** Add `Directory.Build.props` for DRY; expand `.editorconfig`
-
-**Est. Effort:** 20 hours
-**Est. Impact:** Low-Medium
-
----
-
-### Future Considerations (v4.0)
-- **Source Generators:** Zero-allocation enumerators
-- **Architecture:** Consolidate 7 implementations → 5 core classes
-- **Platforms:** Drop .NET 8, require .NET 9+
-- **Observability:** EventSource for production monitoring
-
-**Est. Effort:** 40+ hours
-**Est. Impact:** Medium (future maintenance, minor perf gains)
 
 ---
 
@@ -139,73 +105,52 @@ This review includes three detailed documents:
 
 ---
 
-## Implementation Roadmap
+## Implemented 4.0 State
 
-### Phase 1: Documentation (Week 1-2)
-```
-[x] Add "Implementation Selection Guide"
-[x] Add "Usage Patterns" document
-[x] Add "Common Mistakes" guide
-[x] Expand .editorconfig rules
-Effort: 8 hours | Owner: 1 developer
-```
-
-### Phase 2: Quality Improvements (Week 3-4)
-```
-[x] Add benchmark regression tests
-[x] Extract MultiMapEqualityHelper
-[x] Add property-based tests (FsCheck)
-[x] Add CopyTo method for BCL compliance
-Effort: 16 hours | Owner: 1-2 developers
-```
-
-### Phase 3: Performance Optimization (Week 5-6)
-```
-[x] Implement RemoveRange batching
-[x] Add TryGetSpan overload
-[ ] Add allocation profiling to benchmarks
-[ ] Benchmark on .NET 10.1 (when available)
-Effort: 12 hours | Owner: 1 developer (perf specialist)
-```
-
-### Phase 4: Future (v4.0, Next Quarter)
-```
-[x] Source generators for zero-allocation enumerators
-[ ] OpenTelemetry Activity support
-[ ] EventSource diagnostics
-[ ] Drop .NET 8, modernize CI matrix
-[ ] Consolidate implementations
-Effort: 40+ hours | Owner: 2 developers
-```
+- Package and assembly state are at 4.0.0.
+- `IReadOnlyMultiMap`, `IMultiMap`, `IReadOnlyMultiMapAsync`, and `IMultiMapAsync` are the four public interfaces.
+- `MultiMapList`, `MultiMapSet`, `SortedMultiMap`, `ConcurrentMultiMap`, `MultiMapLock`, and `MultiMapAsync` are the six concrete implementations.
+- The library targets net11.0, net10.0, net9.0, and net8.0.
+- The current test matrix contains 2,278 tests per TFM and 9,112 executions with no failures or skips.
+- Fresh Coverlet measurements are 97.66% line, 93.71% branch, and 98.84% method coverage.
+- All 239 benchmark cases completed under BenchmarkDotNet 0.15.8 ShortRun on .NET 10.0.16 / SDK 11.0.101.
+- `IReadOnlySimpleMultiMap`, `ISimpleMultiMap`, and `SimpleMultiMap` are obsolete and removed.
 
 ---
 
-## Quality Metrics Summary
+## Architecture Assessment
 
-| Metric | Value | Benchmark | Status |
-|--------|-------|-----------|--------|
-| Test Coverage (Lines) | 97.79% | ≥ 80% | ✅ Excellent |
-| Test Coverage (Branch) | 94.29% | ≥ 70% | ✅ Excellent |
-| Test Coverage (Method) | 98.95% | ≥ 85% | ✅ Excellent |
-| Tests Passing | 9,780/9,780 | 100% | ✅ Perfect |
-| Static Analysis Issues | 0 | 0 | ✅ None |
-| Code Duplication | Low (~200 lines) | Minimal | ⚠️ Minor (extract helper) |
-| Nullable Violations | 0 | 0 | ✅ None |
-| Security Issues | 0 | 0 | ✅ None |
-| Documentation Coverage | ~95% | ≥ 90% | ✅ Good |
+The repository uses interface segregation for synchronous and asynchronous read-only/mutable contracts, shared implementations where appropriate, and distinct collection/concurrency strategies for the six concrete types. The current API and implementation set reflect 4.0 rather than the former 3.x hierarchy.
 
 ---
 
-## Risk Assessment
+## Completed Work
 
-| Risk | Probability | Impact | Mitigation |
-|------|-------------|--------|-----------|
-| Breaking changes needed for v4.0 | Medium | Medium | Deprecation warnings in v3.2 |
-| Performance regression in Span support | Low | Low | Add benchmark regression tests |
-| Source generator complexity (v4.0) | Medium | Low | Use existing Roslyn templates |
-| .NET 11 compatibility issues | Low | Low | Test early on RC builds |
+- 4.0 package and API consolidation
+- Removal of obsolete SimpleMultiMap types
+- Multi-target support across net11/net10/net9/net8
+- Comprehensive unit, boundary, stress, property, and async test coverage
+- Fresh line, branch, and method coverage collection
+- BenchmarkDotNet suite coverage across all benchmark cases
+- Current 4.0 documentation reconciliation
 
-**Overall Risk Level:** 🟢 **LOW** — Mature, stable codebase
+---
+
+## Remaining Recommendations
+
+These items are not represented as completed 4.0 work:
+
+- Add optional benchmark regression gates to CI if maintainers want automated performance-policy enforcement.
+- Continue allocation profiling and benchmark review for hotspot changes, while avoiding claims that future optimization changes improve specific operations until measured.
+- Add operational observability such as OpenTelemetry or EventSource only if a contributor chooses to introduce those APIs.
+- Evaluate future target-framework changes only in a future major/minor release; no 4.0 target change remains to be claimed here.
+- Reassess implementation-consolidation proposals; the current 4.0 repository intentionally/documentedly has six concrete implementations.
+
+---
+
+## Risk Summary
+
+No 4.0 release blocker is claimed by this review. The principal forward risks are maintenance, future framework compatibility, and unintended performance drift. Both line and coverage evidence and benchmark evidence should be refreshed when relevant code changes are made.
 
 ---
 
@@ -213,8 +158,8 @@ Effort: 40+ hours | Owner: 2 developers
 
 **Why MultiMap stands out:**
 
-1. **7 implementations, not 1** — Users choose their performance/feature trade-off
-2. **Exceptional test coverage** — 97.79% aggregate line coverage (not typical for collection libraries)
+1. **6 implementations, not 1** — Users choose their performance/feature trade-off
+2. **Exceptional test coverage** — 97.66% aggregate line coverage (not typical for collection libraries)
 3. **Clean async support** — Unlike Dictionary or similar classes
 4. **Reader-writer fairness** — MultiMapLock favors readers (rare, useful)
 5. **Zero external dependencies** — Entirely BCL-based
@@ -229,71 +174,6 @@ Effort: 40+ hours | Owner: 2 developers
 
 ---
 
-## Success Criteria for Recommendations
-
-**If you implement the recommendations:**
-
-| Recommendation | Success Metric |
-|---|---|
-| Add Implementation Selection Guide | 50% fewer GitHub issues about "which class should I use" |
-| Add Usage Patterns | 30% faster user onboarding time |
-| Benchmark regression tests | Zero unintended performance regressions |
-| Extract equality helper | Easier to maintain; 10% faster code review |
-| RemoveRange batching | 20-30% throughput improvement for bulk removes |
-
----
-
-## Maintenance Forecast
-
-**Based on current trajectory:**
-
-| Aspect | Forecast | Notes |
-|--------|----------|-------|
-| Issue volume | Low | Well-designed; few edge cases remain |
-| Breaking change need | Medium | Planned for v4.0 (consolidation) |
-| Security concerns | Low | No external deps; built on stable BCL |
-| Performance optimization | Low | Already well-tuned; diminishing returns |
-| Documentation updates | Medium | As new .NET versions release |
-
-**Estimated maintenance:** 4-6 hours/month for bug fixes, dependency updates, new .NET version support.
-
----
-
-## Conclusion & Next Steps
-
-### Current State
-✅ **Production-Ready** | **Excellent Quality** | **No Critical Issues**
-
-MultiMap is a mature, well-engineered library that exceeds industry quality standards. It's suitable for:
-- Production use in enterprise applications
-- Integration into larger frameworks
-- Use as a reference implementation for collections design
-- Teaching advanced C# patterns
-
-### Recommended Next Steps
-
-1. **This Week:**
-   - Review SOLUTION_REVIEW.md and IMPLEMENTATION_GUIDE.md
-   - Prioritize documentation improvements
-   - Plan Phase 1 (documentation sprint)
-
-2. **Next Sprint:**
-   - Implement High Priority items
-   - Add "Implementation Selection Guide"
-   - Add benchmark regression tests
-
-3. **Next Quarter:**
-   - Implement Medium Priority items
-   - Plan v4.0 roadmap
-   - Evaluate source generator investment
-
-4. **Long-term (v4.0):**
-   - Execute breaking changes with deprecation path
-   - Add observability features
-   - Consolidate to 5 core implementations
-
----
-
 ## Contact & Questions
 
 **For detailed questions, refer to:**
@@ -304,10 +184,4 @@ MultiMap is a mature, well-engineered library that exceeds industry quality stan
 
 ---
 
-**Review Status:** ✅ Completed
-**Recommendation:** ✅ Proceed to Phase 1 (Documentation)
-**Overall Assessment:** ⭐⭐⭐⭐⭐ Excellent
-
----
-
-*This executive summary and accompanying documents represent a comprehensive code review of the MultiMap solution as of January 2026. The library is ready for continued development and has a clear roadmap for future enhancements.*
+**Last Updated:** 2026-12-10
