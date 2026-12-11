@@ -26,6 +26,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 
 - [Overview](#overview)
 - [Features](#features)
+- [Assessment Snapshot (2026-12-11)](#assessment-snapshot-2026-12-11)
 - [Known Limitations](#known-limitations)
 - [Project Structure](#project-structure)
 - [Interfaces](#interfaces)
@@ -33,7 +34,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 - [Comparison Table](#comparison-table)
   - [Internal Data Structures](#internal-data-structures)
   - [API Behavior Differences](#api-behavior-differences)
-  - [When to Use Which Implementation](#when-to-use-which-implementation)
+  - [Choosing the Right Implementation](#choosing-the-right-implementation)
   - [Performance Comparison](#performance-comparison-5000-pairs)
 - [Implementation Selection Guide](#implementation-selection-guide)
 - [Extension Methods](#extension-methods)
@@ -79,6 +80,12 @@ A **multimap** maps each key to one or more values, unlike a standard `Dictionar
   - Includes BenchmarkDotNet baseline-vs-batched RemoveRange regression benchmarks for 100 and 1000 pairs
   - **High code coverage** measured with Coverlet (see [📄 Testing](#testing) for the latest report)
 
+## Assessment Snapshot (2026-12-11)
+
+- Independent repository-scope security/vulnerability assessment: **no exploitable vulnerabilities found**.
+- Independent critical-issue assessment: **no critical issues found**; two medium findings (one corrected documentation claim and one disposal coordination caveat).
+- Assessment scope covers repository code/package metadata and documentation consistency, not deployment/runtime environment hardening.
+
 ## Known Limitations
 
 For practical pitfalls and safe usage guidance, see:
@@ -91,6 +98,8 @@ Notable constraints to keep in mind:
 - `SortedMultiMap<TKey, TValue>` value comparer must implement both `IComparer<TValue>` and `IEqualityComparer<TValue>`.
 - `ComparableGenerationAttribute` is opt-in source-generator metadata; consuming projects receive generated `IComparable` methods when the attribute-annotated library is referenced.
 - Concurrent count reads can be stale under active mutation.
+- `ConcurrentMultiMap.KeyCount` is computed by scanning active key buckets (`O(n)`), unlike the `Count` pair counter (`O(1)`).
+- Dispose operations on `MultiMapLock` and `MultiMapAsync` are not coordinated with in-flight callers; quiesce external operations before disposing.
 
 ## Project Structure
 
@@ -263,11 +272,11 @@ Extends `MultiMapBase<TKey, TValue, SortedSet<TValue>>`. Uses `SortedDictionary<
 
 ### `ConcurrentMultiMap<TKey, TValue>` — Concurrent Collections
 
-Extends `ConcurrentMultiMapBase<TKey, TValue, ConcurrentSet<TValue>>` (which in turn extends `MultiMapBase`). It uses nested `ConcurrentDictionary`-backed storage and does not introduce application-level per-key locks. The framework's concurrent collections may still coordinate internally. `Count` and `KeyCount` are **O(1)**, backed by `_count` and `_keyCount` fields maintained via `Interlocked` in every mutating path. `Keys` and `Values` are lazy iterators over the live dictionary; call `.ToList()` / `.ToArray()` when a point-in-time snapshot is needed for application logic.
+Extends `ConcurrentMultiMapBase<TKey, TValue, ConcurrentSet<TValue>>` (which in turn extends `MultiMapBase`). It uses nested `ConcurrentDictionary`-backed storage and does not introduce application-level per-key locks. The framework's concurrent collections may still coordinate internally. `Count` is **O(1)** via the `_count` field maintained through `Interlocked`; `KeyCount` is computed by scanning dictionary entries and is therefore **O(n)**. `Keys` and `Values` are lazy iterators over the live dictionary; call `.ToList()` / `.ToArray()` when a point-in-time snapshot is needed for application logic.
 
 > **Note:** `ConcurrentMultiMap` does **not** implement `IDisposable`. Unlike `MultiMapLock` (which disposes a `ReaderWriterLockSlim`) and `MultiMapAsync` (which disposes two `SemaphoreSlim` instances), `ConcurrentMultiMap` owns no disposable resources — the underlying `ConcurrentDictionary` requires no explicit cleanup.
 
-> **Note:** `ConcurrentSet<T>.Count` (used internally per key) delegates to `ConcurrentDictionary.Count`, which acquires all internal segment locks. The value is effectively O(1) but **may be stale** by the time it is read in concurrent scenarios. Use `IsEmpty` when testing for emptiness.
+> **Note:** `ConcurrentSet<T>.Count` (used internally per key) delegates to `ConcurrentDictionary.Count`, which acquires internal synchronization. The value may be stale by the time it is read in concurrent scenarios. `ConcurrentMultiMap` does not expose a public `IsEmpty` property.
 
 **Constructors:** `()`, `(IEqualityComparer<TKey>? keyComparer)`, `(IEqualityComparer<TKey>? keyComparer, IEqualityComparer<TValue>? valueComparer)`, `(IEqualityComparer<TValue>? valueComparer)`, `(int concurrencyLevel, int capacity)`, `(int concurrencyLevel, int capacity, IEqualityComparer<TKey>? keyComparer)`, `(int concurrencyLevel, int capacity, IEqualityComparer<TValue>? valueComparer)`, `(int concurrencyLevel, int capacity, IEqualityComparer<TKey>? keyComparer, IEqualityComparer<TValue>? valueComparer)`, `(ConcurrentMultiMapOptions<TKey, TValue> options)` — `ConcurrentMultiMapOptions` inherits `Capacity`, `KeyComparer`, `ValueComparer` from `MultiMapOptions<TKey,TValue>` and adds `ConcurrencyLevel`.
 
@@ -296,7 +305,7 @@ Implements `IMultiMapAsync`, `IDisposable`, and `IAsyncDisposable`.
 | `MultiMapList` | `IMultiMap` | ❌ No | ✅ Yes | ❌ No | O(1) |
 | `MultiMapSet` | `IMultiMap` | ❌ No | ❌ No | ❌ No | O(1) |
 | `SortedMultiMap` | `IMultiMap` | ❌ No | ❌ No | ✅ Yes | O(1) |
-| `ConcurrentMultiMap` | `IMultiMap` | ✅ ConcurrentDictionary-based | ❌ No | ❌ No | O(1) |
+| `ConcurrentMultiMap` | `IMultiMap` | ✅ ConcurrentDictionary-based | ❌ No | ❌ No | `Count`: O(1), `KeyCount`: O(n) |
 | `MultiMapLock` | `IMultiMap` | ✅ RW Lock | ❌ No | ❌ No | O(1) |
 | `MultiMapAsync` | `IMultiMapAsync` | ✅ Semaphore | ❌ No | ❌ No | O(1) |
 
@@ -307,7 +316,7 @@ Implements `IMultiMapAsync`, `IDisposable`, and `IAsyncDisposable`.
 | `MultiMapList` | `Dictionary<TKey, List<TValue>>` | `List<TValue>` | O(1) amortized add; allows duplicate values |
 | `MultiMapSet` | `Dictionary<TKey, HashSet<TValue>>` | `HashSet<TValue>` | O(1) add/contains; enforces unique values |
 | `SortedMultiMap` | `SortedDictionary<TKey, SortedSet<TValue>>` | `SortedSet<TValue>` | O(log n) operations; keys & values sorted |
-| `ConcurrentMultiMap` | `ConcurrentDictionary<TKey, ConcurrentSet<TValue>>` | `ConcurrentSet<TValue>` | Nested concurrent storage with no application-level locks; `Count` and `KeyCount` use `Interlocked`-maintained counters |
+| `ConcurrentMultiMap` | `ConcurrentDictionary<TKey, ConcurrentSet<TValue>>` | `ConcurrentSet<TValue>` | Nested concurrent storage with no application-level locks; `Count` uses an `Interlocked`-maintained counter, while `KeyCount` scans active buckets |
 | `MultiMapLock` | `Dictionary<TKey, HashSet<TValue>>` | `HashSet<TValue>` | Protected by `ReaderWriterLockSlim` |
 | `MultiMapAsync` | `Dictionary<TKey, HashSet<TValue>>` | `HashSet<TValue>` | Protected by an internal `AsyncReaderWriterLock` built on two `SemaphoreSlim(1,1)` instances (`_writeLock` + `_readerLock`) |
 
