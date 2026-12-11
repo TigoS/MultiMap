@@ -14,7 +14,7 @@ public static class TestDataHelper
     /// <returns>A pre-populated <see cref="IMultiMap{TKey, TValue}"/> instance.</returns>
     public static IMultiMap<string, int> CreateSampleMultiMap1()
     {
-            var multiMap = new MultiMapSet<string, int>
+        var multiMap = new MultiMapSet<string, int>
         {
             { "A", 1 },
             { "A", 2 },
