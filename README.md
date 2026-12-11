@@ -5,8 +5,8 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.62--97.66%25%20line%20%7C%2093.62--93.71%25%20branch%20%7C%2098.84%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9112%2F9112%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.00--97.06%25%20line%20%7C%2093.45--93.54%25%20branch%20%7C%2097.71%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9116%2F9116%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
 [![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
@@ -74,8 +74,8 @@ A **multimap** maps each key to one or more values, unlike a standard `Dictionar
   - Incremental Roslyn analyzer packaged with the NuGet library
   - Allocation-conscious `Values` struct enumeration
 - **Comprehensive NUnit 5 test suite**:
-  - **9,112 total test executions** (2,278 per framework) running on **net11.0**, **net10.0**, **net9.0**, and **net8.0**
-  - **97.62%-97.66% line coverage**, **93.62%-93.71% branch coverage**, and **98.84% method coverage** (revalidated separately per TFM with Coverlet on 2026-12-11)
+  - **9,116 total test executions** (2,279 per framework) running on **net11.0**, **net10.0**, **net9.0**, and **net8.0**
+  - **97.00%-97.06% line coverage**, **93.45%-93.54% branch coverage**, and **97.71% method coverage** (revalidated separately per TFM with Coverlet on 2026-12-11)
   - Covers all implementations, interfaces, edge cases, boundary conditions, concurrent stress tests, cancellation-token scenarios, exception handling, and FsCheck property invariants
   - Includes BenchmarkDotNet baseline-vs-batched RemoveRange regression benchmarks for 100 and 1000 pairs
   - **High code coverage** measured with Coverlet (see [📄 Testing](#testing) for the latest report)
