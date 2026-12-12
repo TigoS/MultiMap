@@ -1,6 +1,6 @@
 # MultiMap Solution Review & Recommendations
 
-> **State Sync: 2026-12-11** — Current package is **4.0.0**. This review describes implemented state and future recommendations separately.
+> **State Sync: 2026-12-12** — Package **4.0.0**; static-analysis and duplication audits included. This review describes implemented state and future recommendations separately.
 
 ## Executive Summary
 
@@ -150,7 +150,49 @@ Excellent test file structure:
 - Add fault-injection scenarios only if they address a concrete reliability concern.
 - Keep benchmark-regression policy separate from functional test status.
 
-## 4. Documentation
+## 4. Static Analysis and Code Duplication
+
+### Independent Static Analysis
+
+The independent audit used two checks:
+
+1. **Release build:** `dotnet build MultiMap.slnx --configuration Release` completed with 0 warnings and 0 errors.
+2. **Roslyn info-level analyzer sweep:** `dotnet format MultiMap.slnx analyzers --verify-no-changes --severity info --no-restore` reported 2,016 informational diagnostics across six rules.
+
+| Diagnostic | Count | Project concentration | Assessment |
+|---|---:|---|---|
+| CA1861 | 1,700 | Test project | Constant-array allocation candidates, primarily test setup |
+| CA1822 | 155 | Benchmark project | Benchmark methods can be static; no production defect |
+| CA2012 | 89 | Benchmark 73 / test 16 | ValueTask usage review; benchmark/test-only |
+| CA1859 | 64 | Test project | Concrete-type preference opportunities |
+| CA1865 | 4 | Test project | String-method optimization candidates |
+| CA1825 | 4 | Test project | Array.Empty-style optimization candidates |
+
+No informational diagnostic was reported for the production `MultiMap` project. The build is therefore clean by compiler and standard warning severity, while test/benchmark code retains a non-blocking optimization backlog.
+
+### Quantified Duplication Audit
+
+The Windows-native audit normalized C# sources by removing comments and replacing string/character literals with placeholders. It counted exact normalized sliding windows at 6, 8, and 12 lines and excluded `bin/`, `obj/`, and `.git/` paths.
+
+| Scope | Files | Normalized lines | >=12-line repeated blocks | Covered window positions | Window coverage |
+|---|---:|---:|---:|---:|---:|
+| Production `MultiMap` | 34 | 4,739 | 257 | 642 | 13.55% |
+| Repository C# sources | 57 | 27,312 | 2,094 | 6,312 | 23.11% |
+
+The production repetitions are concentrated in set-operation implementations, lock/async protocol paths, repeated guards, and `_count`/`finally` patterns. Repository-wide duplication is higher because benchmark/test fixtures intentionally repeat setup and parameter matrices. This is a maintainability signal, not a defect claim: 13.55% window coverage is moderate and should be tracked when changing shared protocols or set operations.
+
+### Static Source Safeguards
+
+- 34 production C# files / 4,739 normalized code lines
+- 0 unsafe-code tokens
+- 0 warning-suppression directives
+- 0 catch clauses
+- 21 throw statements
+- 0 TODO/FIXME/HACK markers
+
+**Status:** No build-blocking static-analysis issue was found. Follow-up should prioritize CA1861 in tests and repeated protocol/set-operation code in production only if a behavior-preserving refactor is demonstrably simpler and better tested.
+
+## 5. Documentation
 
 Current project documentation should describe four interfaces, six concrete implementations, 4.0 package state, and removal of SimpleMultiMap types. Release notes and implementation guides should distinguish historical 3.x work from current 4.0 status.
 
@@ -174,7 +216,7 @@ Current project documentation should describe four interfaces, six concrete impl
 - Bug fixes and performance improvements clearly documented
 - Migration guide included
 
-## 5. Performance & Benchmarking
+## 6. Performance & Benchmarking
 
 - 237 of 237 benchmark cases completed.
 - BenchmarkDotNet 0.15.8 ShortRun.
@@ -196,7 +238,7 @@ Current project documentation should describe four interfaces, six concrete impl
 
 **✅ Status:** Excellent optimization mindset. Recorded benchmark completion establishes coverage of the benchmark suite, not a claim of competitiveness or a future performance improvement.
 
-## 6. Code Organization & Maintainability
+## 7. Code Organization & Maintainability
 
 ### Strengths
 
@@ -225,7 +267,7 @@ Each file is focused and under ~200 lines, improving navigability.
 
 **✅ Status:** Professional-grade consistency.
 
-## 7. Security & Error Handling
+## 8. Security & Error Handling
 
 ### Strengths
 
@@ -253,7 +295,7 @@ All methods document their exceptions:
 
 **✅ Status:** Implemented error-handling and disposal paths are documented and tested in the reviewed repository; disposal coordination caveat remains open.
 
-## 8. Dependencies & Package Management
+## 9. Dependencies & Package Management
 
 
 - Package: 4.0.0
@@ -279,7 +321,7 @@ All methods document their exceptions:
 
 **✅ Status:** No concerning version gaps.
 
-## 9. Build & CI/CD
+## 10. Build & CI/CD
 
 ### Analysis
 
@@ -301,9 +343,9 @@ All methods document their exceptions:
 
 ---
 
-## 10. Notable Implementation Details
+## 11. Notable Implementation Details
 
-### 10.1 Smart Race Condition Fix (v3.0.2)
+### 11.1 Smart Race Condition Fix (v3.0.2)
 The `AddRange` race condition fix is excellent:
 - **Before:** Per-item `Add()` → multiple `TryGetValue` calls, one `CreateCollection` per item
 - **After:** Batching cursor approach → max one `TryGetValue` and one `CreateCollection` per **unique key**
@@ -312,7 +354,7 @@ This is a great example of targeted performance optimization.
 
 **✅ Status:** Exemplary refactoring.
 
-### 10.2 MultiMapAsync Reader-Writer Locking
+### 11.2 MultiMapAsync Reader-Writer Locking
 The custom semaphore-based reader-writer protocol is sophisticated:
 - First reader acquires `_writeLock` (blocking writers)
 - Last reader releases `_writeLock`
@@ -321,7 +363,7 @@ The custom semaphore-based reader-writer protocol is sophisticated:
 
 **✅ Status:** Production-quality concurrency pattern.
 
-### 10.3 Polyfills for .NET Version Differences
+### 11.3 Polyfills for .NET Version Differences
 The `HashSet<T>.AsReadOnly()` polyfill (available .NET 10+ only) is handled cleanly:
 ```csharp
 #if NET10_0_OR_GREATER
@@ -333,11 +375,11 @@ The `HashSet<T>.AsReadOnly()` polyfill (available .NET 10+ only) is handled clea
 
 **✅ Status:** Proper multi-targeting support.
 
-## 11. Potential Enhancements (Wishlist)
+## 12. Potential Enhancements (Wishlist)
 
 These items are recommendations, not implemented 4.0 features:
 
-### 11.1 Analyzer/Roslyn Integration (Future)
+### 12.1 Analyzer/Roslyn Integration (Future)
 Create a companion NuGet package with analyzers:
 ```csharp
 [CompilerError("MM001", "Choose MultiMapSet for unique values, MultiMapList for duplicates")]
@@ -347,7 +389,7 @@ public class ChooseImplementationAnalyzer : DiagnosticAnalyzer { }
 **Effort:** High | **Impact:** Medium (improves DX)
 **Priority:** Low (future enhancement)
 
-### 11.2 Queryable Adapter (LINQ-to-Multimap)
+### 12.2 Queryable Adapter (LINQ-to-Multimap)
 ```csharp
 var results = map.AsQueryable()
     .Where(x => x.Value.Count > 5)
@@ -358,7 +400,7 @@ var results = map.AsQueryable()
 **Effort:** Medium | **Impact:** Low (LINQ already works)
 **Priority:** Low
 
-### 11.3 Serialization Support
+### 12.3 Serialization Support
 Consider adding optional serialization support (if not already):
 ```csharp
 map.ToJson();  // via System.Text.Json
@@ -375,7 +417,7 @@ map.ToBinary();  // via MessagePack
 - Future implementation-consolidation analysis
 - Additional API migration documentation if another breaking release is planned
 
-## 12. Summary & Conclusion
+## 13. Summary & Conclusion
 
 The repository is in a mature 4.0 state with complete interface and implementation inventory, a large passing test matrix, fresh coverage evidence, and benchmark execution coverage. Future changes should be measured and documented without overstating current results.
 
@@ -415,4 +457,4 @@ dotnet nuget push ./nupkg/MultiMap.4.0.0.nupkg
 
 ---
 
-**Last Updated:** 2026-12-11
+**Last Updated:** 2026-12-12

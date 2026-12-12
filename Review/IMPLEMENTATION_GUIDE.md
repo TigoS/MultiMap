@@ -1,6 +1,6 @@
 # MultiMap Solution: Code Improvements and Implementation Guide
 
-> **State Sync: 2026-12-11** — The repository package is **4.0.0**. Items marked complete describe implemented 4.0/current repository state. Items marked future are recommendations only.
+> **State Sync: 2026-12-12** — The repository package is **4.0.0**. Items marked complete describe implemented 4.0/current repository state. Items marked future are recommendations only.
 
 ## 1. API and Implementation State
 
@@ -49,12 +49,31 @@
 
 ### Future Test Work
 
+- Address the 1,700 CA1861 test-project findings only if test setup allocation is a measured bottleneck.
 - Add fault-injection tests if maintainers identify a reliability requirement.
 - Preserve coverage while changing implementation or concurrency behavior.
 - Add benchmark regression gates only if an enforceable performance policy is chosen.
 - Property tests and benchmark coverage may be expanded, but there is no claim that a missing test artifact is required for 4.0 completeness.
 
-## 4. Benchmarking
+## 4. Independent Static Analysis and Duplication
+
+### Completed
+
+- Release build: 0 warnings and 0 errors.
+- Roslyn analyzer sweep: 2,016 informational diagnostics, all in test/benchmark projects.
+- Production project: 0 analyzer diagnostics at informational severity.
+- Production duplication audit: 642/4,739 normalized window positions repeated in >=12-line exact windows (13.55%), across 257 repeated blocks.
+- Repository-wide audit: 6,312/27,312 normalized window positions repeated in >=12-line windows (23.11%).
+- Production source safety: 0 unsafe-code tokens, 0 warning suppressions, 0 catch clauses, 0 TODO/FIXME/HACK markers.
+
+### Static-Analysis Follow-up
+
+1. **Low priority:** review CA1861 constant-array allocations in tests; optimize only hotspots or reusable fixtures.
+2. **Low priority:** review benchmark CA1822/CA2012 suggestions because benchmark intent is not always compatible with static members or ValueTask patterns.
+3. **Behavior-preserving maintenance:** consider extracting repeated set-operation or lock/async protocol helpers only when a refactor reduces complexity and preserves existing tests.
+4. **Do not bulk-fix:** analyzer suggestions without profile or behavior evidence would add churn without a demonstrated runtime or maintenance benefit.
+
+## 5. Benchmarking
 
 ### Completed
 
@@ -65,7 +84,7 @@
 
 No future benchmark recommendation should describe a performance improvement until new measurements demonstrate it.
 
-## 5. Documentation
+## 6. Documentation
 
 ### Completed
 
@@ -79,7 +98,7 @@ No future benchmark recommendation should describe a performance improvement unt
 - Add a concise implementation-selection table if maintainers choose to improve onboarding.
 - Add usage recipes or common-pitfall documentation only as targeted contributor-facing improvements.
 
-## 6. Independent Assessment Outcomes (2026-12-11)
+## 7. Independent Assessment Outcomes (2026-12-11)
 
 ### Completed
 
@@ -89,13 +108,13 @@ No future benchmark recommendation should describe a performance improvement unt
   - Corrected: `ConcurrentMultiMap.KeyCount` complexity claim in docs.
   - Open: disposal of synchronized maps (`MultiMapLock`/`MultiMapAsync`) is not coordinated with in-flight operations; callers should quiesce external operations before disposal.
 
-## 7. Diagnostics and Observability
+## 8. Diagnostics and Observability
 
 ### Future Only
 
 OpenTelemetry `Activity` or EventSource support are optional proposals. They are not currently claimed as 4.0 features. If implemented later, add and verify public behavior, dependencies, event names, and tests before updating review status.
 
-## 8. Build and Dependency Maintenance
+## 9. Build and Dependency Maintenance
 
 ### Current Best Practice
 
@@ -108,18 +127,20 @@ OpenTelemetry `Activity` or EventSource support are optional proposals. They are
 - Preserve and maintain the existing central package-management configuration in `Directory.Packages.props`; evaluate future tooling changes separately.
 - Expand CI rules only as maintainers establish operational requirements.
 
-## 9. Prioritized Future Backlog
+## 10. Prioritized Future Backlog
 
-1. **Low to medium effort:** add benchmark-regression policy and CI gating, if desired.
-2. **Low to medium effort:** add allocation profiling to future hotspot investigations.
-3. **Medium effort:** add optional diagnostics integration based on real operational requirements.
-4. **Future planning:** reassess target frameworks and implementation consolidation at later release boundaries.
+1. **Low effort:** review test-project CA1861 findings and optimize only if allocation profiling identifies a meaningful hotspot.
+2. **Low effort:** review benchmark CA1822/CA2012 suggestions without changing benchmark semantics solely for analyzer compliance.
+3. **Low to medium effort:** add benchmark-regression policy and CI gating, if desired.
+4. **Medium effort:** investigate whether repeated lock/async and set-operation blocks can be safely extracted using existing tests.
+5. **Medium effort:** add optional diagnostics integration based on real operational requirements.
+6. **Future planning:** reassess target frameworks and implementation consolidation at later release boundaries.
 
-## 10. Guidance for Implementers
+## 11. Guidance for Implementers
 
 - Verify against the actual 4.0 API rather than 3.x names or counts.
 - Do not reintroduce `SimpleMultiMap` types as current public surface.
 - Run only the validation selected for a real code change; this review task itself requires no build or test execution.
 - Update metrics in every relevant review document whenever a release or test run changes repository evidence.
 
-**Last Updated:** 2026-12-11
+**Last Updated:** 2026-12-12

@@ -1,6 +1,6 @@
 # MultiMap Solution Review: Executive Summary
 
-> **State Sync: 2026-12-11** — Package **4.0.0**; obsolete SimpleMultiMap APIs removed.
+> **State Sync: 2026-12-12** — Package **4.0.0**; static-analysis and duplication audits included.
 
 **Status:** Current 4.0 repository state reviewed; production suitability is deployment-specific
 **Targets:** net11, net10, net9, net8
@@ -35,8 +35,8 @@
 | Test Coverage (Method) | 97.71% (341/349) | ≥ 85% | ✅ Excellent |
 | Tests Passing | 9,116/9,116 across four TFMs | 100% | ✅ Perfect |
 | Benchmarks | 237 cases reported (2026-12-10) | 153+37+38+5+4 | ✅ Complete |
-| Static Analysis | Not independently verified | No current artifact reviewed | Unverified |
-| Code Duplication | No quantified analysis performed | Not assessed | Unverified |
+| Static Analysis | 0 build warnings/errors; 2,016 Roslyn info diagnostics in test/benchmark projects, 0 production-project diagnostics | Independent .NET build + `dotnet format` analyzer audit | ⚠️ Informational backlog |
+| Code Duplication | 642 of 4,739 production normalized window positions in repeated >=12-line windows (13.55%) | Exact normalized 12-line window audit | ⚠️ Quantified review finding |
 | Nullable Safety | Nullable refs enabled; no quantified audit performed | Not assessed | Qualitative |
 | Security Review | Independently performed (2026-12-11) | No exploitable vulnerabilities found in reviewed repository scope | ✅ Completed |
 | Critical-Issue Assessment | Independently performed (2026-12-11) | No critical issues; two medium issues identified (one corrected doc claim, one disposal caveat) | ✅ Completed |
@@ -44,6 +44,15 @@
 ---
 
 ## Key Findings
+
+### Independent Static and Duplication Findings
+
+- Release build: **0 warnings and 0 errors** for the full solution.
+- Roslyn analyzer sweep: **2,016 informational diagnostics** across six rules. All findings were in benchmark/test projects; no `MultiMap` production-project diagnostic was reported.
+- Largest informational cluster: **1,700 CA1861** findings in test code for avoiding repeatedly allocated constant arrays. This is a test-suite optimization concern, not a runtime production warning.
+- Benchmark/test-specific clusters include **155 CA1822**, **89 CA2012**, **64 CA1859**, and smaller CA1865/CA1825 groups.
+- Production duplication audit: **34 files / 4,739 normalized nonblank lines**. At a >=12-line exact normalized-window threshold, **257 repeated blocks cover 642 window-start positions (13.55%)**.
+- Production source: **0 unsafe tokens, 0 warning suppressions, 0 catch clauses, 0 TODO/FIXME/HACK markers**. The repetition is concentrated in set operations, async/lock protocol paths, and structurally repeated guards/finally blocks.
 
 ### Strengths
 
@@ -80,28 +89,26 @@
 
 ## Detailed Analysis Links
 
-This review includes three detailed documents:
+This review includes four detailed documents:
 
-1. **SOLUTION_REVIEW.md** (20 pages)
-   - Comprehensive architecture review
-   - Testing & coverage analysis
-   - Documentation assessment
-   - Security & dependencies analysis
-   - 12 prioritized recommendations with cost/benefit
+1. **SOLUTION_REVIEW.md** (9 pages; 12-minute read)
+   - Architecture and maintainability analysis
+   - Testing, coverage, static-analysis, and duplication findings
+   - Security, dependencies, build, and implementation status
 
-2. **IMPLEMENTATION_GUIDE.md** (18 pages)
-   - Specific code improvements with examples
-   - Performance optimization techniques
-   - Testing enhancements (FsCheck, benchmarks)
-   - API additions (`GetOrAdd`, `TryGetSpan`, `CopyTo`)
-   - Source generator ideas
-   - Prioritized action items (sprint-level breakdown)
+2. **IMPLEMENTATION_GUIDE.md** (4 pages; 5-minute read)
+   - Completed 4.0 state
+   - Analyzer and duplication follow-up backlog
+   - Testing, benchmarking, diagnostics, and future planning
 
-3. **EXECUTIVE_SUMMARY.md** (this document)
-   - Quick overview
-   - Key findings
-   - Recommendations by priority
-   - Next steps
+3. **EXECUTIVE_SUMMARY.md** (5 pages; 6-minute read)
+   - Stakeholder-level assessment
+   - Key metrics and risk posture
+   - Prioritized completed/future actions
+
+4. **VISUAL_SUMMARY.md** (7 pages; 9-minute read)
+   - Repository facts and visual comparison matrices
+   - Quality, validation, and publish-oriented status
 
 ---
 
@@ -184,4 +191,4 @@ No 4.0 release blocker is claimed by this review. The principal forward risks ar
 
 ---
 
-**Last Updated:** 2026-12-11
+**Last Updated:** 2026-12-12

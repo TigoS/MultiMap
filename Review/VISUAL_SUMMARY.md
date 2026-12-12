@@ -1,43 +1,18 @@
 # MultiMap Solution Review - Visual Summary
 
-> **State Sync: 2026-12-11** — Current package is **4.0.0**.
+> **State Sync: 2026-12-12** — Package **4.0.0**; static-analysis and duplication evidence refreshed.
 
-## How to Use This Review
+## Publishing Navigation
 
-1. **First Read**: EXECUTIVE_SUMMARY.md (15 min) — Decision overview
-2. **Planning**: Check the "Recommended Implementation Phases" section
-3. **Technical**: Read SOLUTION_REVIEW.md (45 min) — Architecture details
-4. **Implementing**: Use IMPLEMENTATION_GUIDE.md with code examples
-5. **Navigating**: Use README_REVIEW.md as central index
+| Audience | Document | Time | Pages |
+|---|---|---:|---:|
+| Decision maker | `EXECUTIVE_SUMMARY.md` | 6 min | 5 |
+| Architect | `SOLUTION_REVIEW.md` | 12 min | 9 |
+| Implementer | `IMPLEMENTATION_GUIDE.md` | 5 min | 4 |
+| Quick visual overview | `VISUAL_SUMMARY.md` | 9 min | 7 |
+| Completion check | `REVIEW_COMPLETE.md` | 2 min | 2 |
 
----
-
-## Review Documents Delivered
-
-```
-📄 README_REVIEW.md (13 pages)
-   └─ Quick navigation guide to all review documents
-   └─ Statistics, ratings, checklists
-   └─ Reference material
-
-📄 EXECUTIVE_SUMMARY.md (15 pages)  ← START HERE
-   └─ 15-minute overview for decision makers
-   └─ Key findings, ratings, recommendations
-   └─ Success criteria, maintenance forecast
-
-📄 SOLUTION_REVIEW.md (20+ pages)
-   └─ 45-minute comprehensive review
-   └─ 13 sections covering architecture, testing, security
-   └─ Detailed findings with recommendations
-
-📄 IMPLEMENTATION_GUIDE.md (18+ pages)
-   └─ 60-minute technical deep-dive
-   └─ Code examples for all 10 improvements
-   └─ Prioritized action items by phase
-   └─ Source generator ideas for v4.0
-
-TOTAL: ~60 pages of detailed analysis, code examples, and recommendations
-```
+Page counts use 250 words per publishing page. Reading times use 200 words per minute and are rounded up.
 
 ---
 
@@ -103,6 +78,25 @@ net9.0   2,279 tests  ✅ 0 failures  ✅ 0 skips
 net8.0   2,279 tests  ✅ 0 failures  ✅ 0 skips
 ------------------------------------------------
 Matrix   9,116 executions
+```
+
+## Static Analysis & Duplication
+
+```
+Release build                         0 warnings | 0 errors
+Roslyn informational sweep            2,016 findings | 6 rules
+Production-project analyzer findings   0
+Production source                     34 files | 4,739 normalized lines
+Unsafe-code / warning suppression      0 / 0
+Catch clauses / TODO markers           0 / 0
+Production duplication (>=12 lines)    642 window positions | 13.55%
+Repository-wide duplication (>=12)     6,312 window positions | 23.11%
+
+Largest Roslyn clusters:
+  CA1861 test constant arrays          1,700
+  CA1822 benchmark static-member hints   155
+  CA2012 ValueTask usage review           89
+  CA1859 test concrete-type preferences   64
 ```
 
 ## Fresh Coverage
@@ -278,6 +272,8 @@ MultiMap stands alone as the most feature-complete, performant, and well-tested 
 - [x] Benchmarked and optimized
 - [x] Independent critical-issue assessment completed (2026-12-11): no critical issues; two medium findings (one corrected docs claim, one disposal caveat)
 - [x] Independent security/vulnerability assessment completed (2026-12-11): no exploitable vulnerabilities in repository scope
+- [x] Independent static-analysis build completed: 0 warnings and 0 errors
+- [x] Quantified production duplication audit completed: 642/4,739 window positions (13.55%) at >=12-line exact normalized windows
 
 ### Recommended (All Non-Breaking)
 - [ ] Add PoliCheck/CredScan to CI/CD
@@ -317,6 +313,8 @@ MultiMap stands alone as the most feature-complete, performant, and well-tested 
 | 9,116 successful matrix executions | Future framework-policy decisions |
 | Fresh 97.00-97.06/93.45-93.54/97.71 coverage | Additional source of future edge-case tests |
 | 237 benchmark cases completed | No performance claim beyond recorded benchmark execution |
+| 0 build warnings/errors and 0 production analyzer findings | Optional test/benchmark analyzer cleanup by evidence |
+| 13.55% production window coverage at >=12-line windows | Optional behavior-preserving extraction of repeated protocol/set blocks |
 
 ---
 
@@ -326,4 +324,4 @@ MultiMap stands alone as the most feature-complete, performant, and well-tested 
 
 ---
 
-**Last Updated:** 2026-12-11
+**Last Updated:** 2026-12-12
