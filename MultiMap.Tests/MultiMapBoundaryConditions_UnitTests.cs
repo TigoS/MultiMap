@@ -956,7 +956,7 @@ public class ConcurrentMultiMap_CoverageBoostTests
 [TestFixture]
 public class MultiMapHelper_CoverageBoostTests
 {
-    // ── ExceptWith(ISimpleMultiMap, IReadOnlySimpleMultiMap) — self-reference path ──
+    // ── ExceptWith(IMultiMap, IReadOnlyMultiMap) — self-reference path ──
 
     [Test]
     public void ExceptWith_SelfReference_ClearsMap()
@@ -965,9 +965,9 @@ public class MultiMapHelper_CoverageBoostTests
         map.Add("a", 1);
         map.Add("b", 2);
 
-        // Cast to ISimpleMultiMap to call the extension method signature
-        ISimpleMultiMap<string, int> imap = map;
-        imap.ExceptWith((IReadOnlySimpleMultiMap<string, int>)map);
+        // Cast to IMultiMap to call the extension method signature
+        IMultiMap<string, int> imap = map;
+        imap.ExceptWith((IReadOnlyMultiMap<string, int>)map);
 
         Assert.That(map.Count, Is.EqualTo(0));
         Assert.That(map.KeyCount, Is.EqualTo(0));
@@ -1483,7 +1483,7 @@ public class MultiMapLock_AdditionalStressTests
     }
 
     [Test]
-    public void Equals_WithIReadOnlySimpleMultiMap_SameContent_ReturnsTrue()
+    public void Equals_WithIReadOnlyMultiMap_SameContent_ReturnsTrue()
     {
         using var a = new MultiMapLock<string, int>();
         a.Add("k", 1);
@@ -1491,7 +1491,7 @@ public class MultiMapLock_AdditionalStressTests
         var b = new MultiMapSet<string, int>();
         b.Add("k", 1);
 
-        Assert.That(a.Equals((IReadOnlySimpleMultiMap<string, int>)b), Is.True);
+        Assert.That(a.Equals((IReadOnlyMultiMap<string, int>)b), Is.True);
     }
 }
 

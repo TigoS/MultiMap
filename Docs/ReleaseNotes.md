@@ -3,14 +3,20 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![.NET](https://img.shields.io/badge/.NET-11.0%20%7C%2010.0%20%7C%209.0%20%7C%208.0-blue.svg)](https://dotnet.microsoft.com/)
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
-[![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
+[![Coverage](https://img.shields.io/badge/coverage-97.00--97.06%25%20line%20%7C%2093.45--93.54%25%20branch%20%7C%2097.71%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9116%2F9116%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+
+[![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
+[![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
+[![Benchmark Diagnostics](https://img.shields.io/badge/Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers-v18.13.37903.2-blue)](https://www.nuget.org/packages/Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers)
+
 [![NUnit](https://img.shields.io/badge/tests-NUnit%205.0.0-green)](https://nunit.org/)
-[![FsCheck](https://img.shields.io/badge/property%20tests-FsCheck%203.6.0-6f42c1)](https://fscheck.github.io/FsCheck/)
-[![Test SDK](https://img.shields.io/badge/Microsoft.NET.Test.Sdk-v18.12.0-blue)](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk)
-[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![NUnit3 Adapter](https://img.shields.io/badge/NUnit3TestAdapter-v6.4.0-blue)](https://www.nuget.org/packages/NUnit3TestAdapter)
+[![Test SDK](https://img.shields.io/badge/Microsoft.NET.Test.Sdk-v18.13.0-blue)](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk)
+[![FsCheck](https://img.shields.io/badge/property%20tests-FsCheck.NUnit%203.6.0-6f42c1)](https://www.nuget.org/packages/FsCheck.NUnit)
+[![Coverlet](https://img.shields.io/badge/coverlet.collector-v10.1.1-blue)](https://www.nuget.org/packages/coverlet.collector)
 
 A **.NET** library providing various multimap implementations — collections that associate each generic key with one or more generic values.
 Includes _**list-based**_, _**set-based**_, _**sorted**_, _**concurrent**_, _**reader-writer locked**_, and _**async**_ variants with set-like extension methods.
@@ -19,6 +25,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 ## Table of Contents
 
 - [Release Notes](#release-notes)
+  - [4.0.0](#400)
   - [3.3.0](#330)
   - [3.2.0](#320)
   - [3.1.0](#310)
@@ -43,6 +50,35 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
   - [1.0.0](#100)
 
 ## Release Notes
+
+### 4.0.0
+
+**Breaking Changes**
+
+- Removed the obsolete `IReadOnlySimpleMultiMap<TKey, TValue>` and `ISimpleMultiMap<TKey, TValue>` interfaces.
+- Removed `SimpleMultiMap<TKey, TValue>`.
+- Consolidated the public synchronous hierarchy around `IReadOnlyMultiMap<TKey, TValue>` and `IMultiMap<TKey, TValue>`; all six remaining implementations and both async contracts are unchanged.
+
+**Migration**
+
+- Migrate simplified read-only references to `IReadOnlyMultiMap<TKey, TValue>` and simplified mutable references to `IMultiMap<TKey, TValue>`.
+- Replace the removed implementation with `MultiMapSet<TKey, TValue>` for unique-value semantics or `MultiMapList<TKey, TValue>` when duplicates are required.
+
+**Tests and Coverage**
+
+- The 2026-12-11 Coverlet revalidation across **net11.0**, **net10.0**, **net9.0**, and **net8.0** reports **2,279 tests per TFM** and **9,116 matrix executions**, with zero failures and skips.
+- Per-TFM coverage ranges from **97.00%-97.06% line** (3,528-3,530/3,637), **93.45%-93.54% branch** (1,056-1,057/1,130), and **97.71% method** (341/349).
+
+**Documentation and Benchmarks**
+
+- Refreshed README API inventories, selection guidance, migration guidance, review status, badges, and package metadata for the four-interface/six-implementation surface.
+- Re-ran benchmark suites in separate async, lock, core, source-generation, and regression chunks; the complete results replace the previous pre-4.0 benchmark snapshot in `Docs/Benchmarks.md`.
+
+**Independent Assessments (2026-12-11)**
+
+- Independent security/vulnerability assessment found **no exploitable vulnerabilities** in repository code or package metadata for this scope.
+- Independent critical-issue assessment identified a **documentation correctness issue** (concurrent `KeyCount` complexity/implementation claim), which is corrected in current docs.
+- The same assessment flagged a **remaining medium reliability caveat**: disposing `MultiMapLock`/`MultiMapAsync` is not coordinated with in-flight operations. Callers should quiesce external operations before disposal until/if disposal synchronization changes in a future release.
 
 ### 3.3.0
 
@@ -128,11 +164,6 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 - Added `Docs/CommonMistakes.md` and moved practical pitfalls/guidance from `README.md`.
 - Added `Docs/ADRs/ADR_README.md` and `Docs/ADRs/ADR-001-MultiMapAsync-Reader-Writer-Protocol.md`.
 - Simplified `README.md` to keep quick-start usage while linking to dedicated long-form documentation pages.
-- Expanded `.editorconfig` with additional C# style rules for improved code consistency and developer guidance:
-  - `csharp_style_prefer_simple_using_statement = true:suggestion` — Encourages simple `using` statements for better readability.
-  - `csharp_style_inlined_variable_declaration = true:suggestion` — Promotes inline variable declarations.
-  - `dotnet_diagnostic.CS1591.severity = warning` — Enforces XML documentation on public members for better API discoverability.
-  - `csharp_style_namespace_declarations = file_scoped:warning` — Encourages file-scoped namespaces (C# 10+) for cleaner code organization.
 - These analyzer rules are non-breaking and serve as development-time guidance only; no API changes were introduced.
 
 **Benchmark Refresh**

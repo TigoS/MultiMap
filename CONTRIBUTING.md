@@ -16,15 +16,15 @@ MultiMap is a .NET library targeting .NET 11, 10, 9, and 8.
 
 Prerequisites:
 
-- .NET SDK 11.0 or a later SDK that can target all supported frameworks
+- A .NET SDK compatible with `global.json` (`11.0.100` with latest-feature roll-forward), plus targeting packs for .NET 10, 9, and 8
 - Git
 - Visual Studio 2026 or another compatible editor (optional)
 
 Restore and build the repository from the solution directory:
 
 ```shell
-dotnet restore
-dotnet build --configuration Release
+dotnet restore MultiMap.slnx
+dotnet build MultiMap.slnx --configuration Release --no-restore
 ```
 
 Build and test the relevant projects as needed:
@@ -66,13 +66,13 @@ dotnet test MultiMap.Tests/MultiMap.Tests.csproj --configuration Release
 
 The test project runs unit tests on all configured target frameworks. Run the smallest relevant test selection during development, then run the full project before submitting a pull request.
 
-For a Coverlet run:
+For a Coverlet run across all test target frameworks:
 
 ```shell
-dotnet test MultiMap.Tests/MultiMap.Tests.csproj --collect:"XPlat Code Coverage"
+dotnet test MultiMap.Tests/MultiMap.Tests.csproj --configuration Release --collect:"XPlat Code Coverage"
 ```
 
-If a coverage run changes the repository's documented metrics, update `Docs/Testing.md`, relevant badges, `README.md`, and `Docs/ReleaseNotes.md` consistently.
+If a coverage run changes the repository's documented metrics, update `Docs/Testing.md`, `Docs/GeneratedTestingSummary.md`, relevant badges, `README.md`, `Docs/ReleaseNotes.md`, and the synchronized `Review/*.md` summaries consistently.
 
 Property tests use FsCheck/NUnit. Benchmarks use BenchmarkDotNet and may be found under `BenchmarkSuite/`.
 

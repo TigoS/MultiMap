@@ -3,14 +3,20 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![.NET](https://img.shields.io/badge/.NET-11.0%20%7C%2010.0%20%7C%209.0%20%7C%208.0-blue.svg)](https://dotnet.microsoft.com/)
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
-[![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
+[![Coverage](https://img.shields.io/badge/coverage-97.00--97.06%25%20line%20%7C%2093.45--93.54%25%20branch%20%7C%2097.71%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9116%2F9116%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+
+[![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
+[![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
+[![Benchmark Diagnostics](https://img.shields.io/badge/Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers-v18.13.37903.2-blue)](https://www.nuget.org/packages/Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers)
+
 [![NUnit](https://img.shields.io/badge/tests-NUnit%205.0.0-green)](https://nunit.org/)
-[![FsCheck](https://img.shields.io/badge/property%20tests-FsCheck%203.6.0-6f42c1)](https://fscheck.github.io/FsCheck/)
-[![Test SDK](https://img.shields.io/badge/Microsoft.NET.Test.Sdk-v18.12.0-blue)](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk)
-[![Coverage](https://img.shields.io/badge/coverage-97.79%25%20line%20%7C%2094.29%25%20branch%20%7C%2098.95%25%20method-brightgreen)](https://github.com/TigoS/MultiMap/blob/master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9780%2F9780%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![NUnit3 Adapter](https://img.shields.io/badge/NUnit3TestAdapter-v6.4.0-blue)](https://www.nuget.org/packages/NUnit3TestAdapter)
+[![Test SDK](https://img.shields.io/badge/Microsoft.NET.Test.Sdk-v18.13.0-blue)](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk)
+[![FsCheck](https://img.shields.io/badge/property%20tests-FsCheck.NUnit%203.6.0-6f42c1)](https://www.nuget.org/packages/FsCheck.NUnit)
+[![Coverlet](https://img.shields.io/badge/coverlet.collector-v10.1.1-blue)](https://www.nuget.org/packages/coverlet.collector)
 
 A **.NET** library providing various multimap implementations — collections that associate each generic key with one or more generic values.
 Includes _**list-based**_, _**set-based**_, _**sorted**_, _**concurrent**_, _**reader-writer locked**_, and _**async**_ variants with set-like extension methods.
@@ -19,6 +25,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 ## Table of Contents
 
 - [Migration Guide](#migration-guide)
+  - [Upgrading to Version 4.0.0+](#upgrading-to-version-400)
   - [Upgrading to Version 3.0.0+](#upgrading-to-version-300)
   - [Upgrading to Version 2.1.0+](#upgrading-to-version-210)
   - [Upgrading to Version 2.0.1+](#upgrading-to-version-201)
@@ -29,15 +36,36 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
   
 ## Migration Guide
 
+### Upgrading to Version 4.0.0+
+
+Version 4.0.0 completes the removal of the legacy simplified API. The obsolete `IReadOnlySimpleMultiMap<TKey, TValue>` and `ISimpleMultiMap<TKey, TValue>` interfaces and the `SimpleMultiMap<TKey, TValue>` class are no longer shipped by the package. Code using them must migrate to the full synchronous contracts and one of the remaining implementations.
+
+#### Breaking changes
+
+- Replace `IReadOnlySimpleMultiMap<TKey, TValue>` with `IReadOnlyMultiMap<TKey, TValue>`.
+- Replace `ISimpleMultiMap<TKey, TValue>` with `IMultiMap<TKey, TValue>`.
+- Replace `new SimpleMultiMap<TKey, TValue>()` with `new MultiMapSet<TKey, TValue>()` when unique values are required; use `MultiMapList<TKey, TValue>` if duplicate values are intentional.
+- Add any newly required members if you maintain a custom `ISimpleMultiMap` implementation and move it to `IMultiMap`: `AddRange`, `RemoveRange`, `RemoveWhere`, `GetValuesCount`, `KeyCount`, `Keys`, `Values`, the indexer, and `GetOrAdd`/`CopyTo` members.
+
+The read/write operations common to the removed API retain their names: `Add`, `Remove`, `RemoveKey`, `Clear`, `Get`, `GetOrDefault`, `TryGet`, `TryGetSpan`, `ContainsKey`, `Contains`, `Count`, and enumeration. Set operations are available through `MultiMapHelper` for `IMultiMap<TKey, TValue>`.
+
+```csharp
+// Before 4.0.0
+ISimpleMultiMap<string, int> oldMap = new SimpleMultiMap<string, int>();
+oldMap.Add("A", 1);
+
+// 4.0.0
+IMultiMap<string, int> map = new MultiMapSet<string, int>();
+map.Add("A", 1);
+```
+
+Update the NuGet reference with `dotnet add package MultiMap --version 4.0.0`, rebuild, and resolve each compile-time type/member error by applying the replacements above. No package-wide compatibility shim remains for the removed API.
+
 ### Upgrading to Version 3.0.0+
 
-Version 3.0.0 introduces a new `IMultiMap<TKey, TValue>` interface that unifies the previous `ISimpleMultiMap<TKey, TValue>` and `IMultiMap<TKey, TValue>` interfaces. This change is **source-breaking** for any code that directly implements or references the old interfaces.
+Version 3.0.0 introduced the full `IMultiMap<TKey, TValue>` contract and deprecated the legacy simplified interfaces and implementation. New code should target `IReadOnlyMultiMap<TKey, TValue>` or `IMultiMap<TKey, TValue>` and use one of the concrete implementations that remains in 4.0.0.
 
-If you implement `ISimpleMultiMap<TKey, TValue>` or `IMultiMap<TKey, TValue>` directly, you will need to update your code to implement the new `IMultiMap<TKey, TValue>` interface instead. The new interface combines the functionality of both previous interfaces and provides a more consistent API surface.
-
-SimpleMultiMap<TKey, Tvalue> becomes obsolete and will be removed in a future version. If you are using SimpleMultiMap<TKey, TValue>, consider migrating to one of the other multimap implementations or implementing your own multimap using the new IMultiMap<TKey, TValue> interface.
-
-All other APIs introduced in v2.1.0 and earlier remain **fully backward-compatible**.
+Historical 3.x callers should complete the removals documented in the 4.0.0 section above.
 
 ### Upgrading to Version 2.1.0+
 
@@ -173,7 +201,7 @@ This is a **soft deprecation** — existing call sites continue to compile and r
 
 - **`MultiMapAsync` typed equality:**
 
-- **`ConcurrentMultiMap` is now fully lock-free:** The internal storage changed from `ConcurrentDictionary<TKey, HashSet<TValue>>` with per-key locking and an `Interlocked` counter to `ConcurrentDictionary<TKey, ConcurrentDictionary<TValue, byte>>`. All per-key read and write operations are now lock-free. `Count` and `KeyCount` are **O(1)** — backed by `_count` and `_keyCount` fields updated via `Interlocked` in every mutating path.
+- **`ConcurrentMultiMap` removed explicit per-key locking:** The internal storage changed from `ConcurrentDictionary<TKey, HashSet<TValue>>` with application-level per-key locking and an `Interlocked` counter to nested concurrent dictionaries. The BCL concurrent collections may still synchronize internally. `Count` and `KeyCount` are **O(1)** fields updated via `Interlocked` in mutating paths.
 
 - **`SymmetricExceptWith` optimization for `IMultiMap`:** The `IMultiMap` overload now uses a per-key lookup dictionary (same strategy as the `ISimpleMultiMap` overload) to avoid redundant lock acquisitions when multiple entries share the same key.
 
@@ -256,14 +284,14 @@ map.AddRange(items);  // No return value
 int added = map.AddRange(items);  // Returns number of pairs actually added
 ```
 
-**`AddRangeAsync` return type changed from `Task` to `Task<int>` (v1.0.11):**
+**`AddRangeAsync` changed from `Task` to a counted task in v1.0.11 (and currently uses `ValueTask<int>`):**
 
 **Before (v1.0.8–1.0.10):** `AddRangeAsync` returned `Task`
 ```csharp
 await map.AddRangeAsync(items);  // No return value
 ```
 
-**After (v1.0.11):** `AddRangeAsync` returns `Task<int>` — the count of successfully added pairs
+**At v1.0.11:** `AddRangeAsync` returned `Task<int>` — the count of successfully added pairs. In the current 4.0 API, the equivalent member returns `ValueTask<int>`.
 ```csharp
 int added = await map.AddRangeAsync(items);  // Returns number of pairs actually added
 ```
@@ -279,11 +307,11 @@ int added = await map.AddRangeAsync(items);  // Returns number of pairs actually
 
 2. **Update call sites:**
    - If you ignored the return value, no changes are needed — the call still compiles
-   - If you assigned the result or passed it to a method expecting `void`/`Task`, update to handle the `int`/`Task<int>` return type
+   - If you assigned the result or passed it to a method expecting `void`/`Task`, update it for the counted v1.0.11 result
 
 3. **If you implement `IMultiMap` or `IMultiMapAsync` directly:**
-   - Change your `AddRange(IEnumerable<KeyValuePair<TKey, TValue>>)` signature from `void` to `int`
-   - Change your `AddRangeAsync(IEnumerable<KeyValuePair<TKey, TValue>>)` signature from `Task` to `Task<int>`
+   - For the v1.0.11 contract, change `AddRange(IEnumerable<KeyValuePair<TKey, TValue>>)` from `void` to `int`
+   - For the v1.0.11 contract, change `AddRangeAsync(IEnumerable<KeyValuePair<TKey, TValue>>)` from `Task` to `Task<int>`; current 4.0 implementations use `ValueTask<int>`
 
 #### Compatibility
 
@@ -324,7 +352,7 @@ Version 1.0.8 adds new properties, methods, and bulk operations to `IReadOnlyMul
 
 | Member | Type | Description |
 |---|---|---|
-| `AddRangeAsync(items)` | `Task<int>` | Async bulk insert from `IEnumerable<KeyValuePair>`; returns count added |
+| `AddRangeAsync(items)` | Historical `Task<int>`; current 4.0 `ValueTask<int>` | Async bulk insert from `IEnumerable<KeyValuePair>`; returns count added |
 | `RemoveRangeAsync(items)` | `ValueTask<int>` | Async bulk removal; returns count removed |
 | `RemoveWhereAsync(key, predicate)` | `ValueTask<int>` | Async conditional removal by predicate |
 
@@ -452,7 +480,7 @@ Version 1.0.7 introduced a new interface hierarchy with read-only base interface
 **Before (v1.0.6 and earlier):**
 - 3 interfaces: `ISimpleMultiMap`, `IMultiMap`, `IMultiMapAsync`
 
-**After (v1.0.7+):**
+**After v1.0.7 (historical 1.0.7 hierarchy, not the current 4.0 surface):**
 - 6 interfaces organized in a hierarchy:
   - `IReadOnlySimpleMultiMap` (base read-only)
   - `IReadOnlyMultiMap` extends `IReadOnlySimpleMultiMap`

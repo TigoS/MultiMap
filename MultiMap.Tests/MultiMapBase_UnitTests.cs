@@ -1342,21 +1342,21 @@ public class MultiMapBase_ExtraContractTests
 public class MultiMapBase_EqualsDispatchTests
 {
     [Test]
-    public void Equals_IReadOnlySimpleMultiMap_SameContent_ReturnsTrue()
+    public void Equals_IReadOnlyMultiMap_SameContent_ReturnsTrue()
     {
-        IReadOnlySimpleMultiMap<string, int> a = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> a = new MultiMapSet<string, int>();
         var b = new MultiMapSet<string, int>();
         ((MultiMapSet<string, int>)a).Add("x", 1);
         b.Add("x", 1);
 
-        // Calls the Equals(IReadOnlySimpleMultiMap<>) overload in MultiMapBase
+        // Calls the Equals(IReadOnlyMultiMap<>) overload in MultiMapBase
         Assert.That(b.Equals(a), Is.True);
     }
 
     [Test]
-    public void Equals_IReadOnlySimpleMultiMap_DifferentContent_ReturnsFalse()
+    public void Equals_IReadOnlyMultiMap_DifferentContent_ReturnsFalse()
     {
-        IReadOnlySimpleMultiMap<string, int> a = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> a = new MultiMapSet<string, int>();
         var b = new MultiMapSet<string, int>();
         ((MultiMapSet<string, int>)a).Add("x", 1);
         b.Add("x", 2);
@@ -1365,16 +1365,16 @@ public class MultiMapBase_EqualsDispatchTests
     }
 
     [Test]
-    public void Equals_IReadOnlySimpleMultiMap_Null_ReturnsFalse()
+    public void Equals_IReadOnlyMultiMap_Null_ReturnsFalse()
     {
         var map = new MultiMapSet<string, int>();
-        Assert.That(map.Equals((IReadOnlySimpleMultiMap<string, int>?)null), Is.False);
+        Assert.That(map.Equals((IReadOnlyMultiMap<string, int>?)null), Is.False);
     }
 
     [Test]
-    public void Equals_IReadOnlySimpleMultiMap_WithMultiMapList_ReturnsExpected()
+    public void Equals_IReadOnlyMultiMap_WithMultiMapList_ReturnsExpected()
     {
-        IReadOnlySimpleMultiMap<string, int> a = new MultiMapList<string, int>();
+        IReadOnlyMultiMap<string, int> a = new MultiMapList<string, int>();
         ((MultiMapList<string, int>)a).Add("k", 7);
 
         var b = new MultiMapSet<string, int>();

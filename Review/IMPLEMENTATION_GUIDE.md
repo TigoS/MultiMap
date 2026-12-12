@@ -1,235 +1,148 @@
-# MultiMap Solution: Code Improvements & Optimization Guide
+# MultiMap Solution: Code Improvements and Implementation Guide
 
-> ✅ **State Sync (2026-12-05):** This guide has been compared with v3.3.0. TryGetSpan, batched RemoveRange processing, benchmark coverage, and review documentation updates are complete; remaining recommendations are forward-looking backlog.
+> **State Sync: 2026-12-12** — The repository package is **4.0.0**; Nullable-safety evidence is included. Items marked complete describe implemented 4.0/current repository state. Items marked future are recommendations only.
 
-## Overview
+## 1. API and Implementation State
 
-This document outlines specific, actionable code improvements that can be implemented immediately or planned for future releases. Each recommendation includes rationale, code examples, and estimated effort.
+### Completed
 
----
+- The public API exposes four interfaces:
+  - `IReadOnlyMultiMap<TKey, TValue>`
+  - `IMultiMap<TKey, TValue>`
+  - `IReadOnlyMultiMapAsync<TKey, TValue>`
+  - `IMultiMapAsync<TKey, TValue>`
+- The repository has six concrete implementations:
+  - `MultiMapList<TKey, TValue>`
+  - `MultiMapSet<TKey, TValue>`
+  - `SortedMultiMap<TKey, TValue>`
+  - `ConcurrentMultiMap<TKey, TValue>`
+  - `MultiMapLock<TKey, TValue>`
+  - `MultiMapAsync<TKey, TValue>`
+- The obsolete `IReadOnlySimpleMultiMap`, `ISimpleMultiMap`, and `SimpleMultiMap` types are removed.
 
-## 1. Documentation Improvements (Completed)
+### Future API Review
 
-This section was implemented for v3.1.0:
+- Consider deprecation or migration guidance only if a later breaking API is actually proposed.
+- Do not consolidate, rename, or remove current 4.0 implementations unless a future compatibility analysis accompanies the change.
 
-- XML documentation for the targeted public APIs is in place.
-- Implementation selection guide created at `Docs/ImplementationGuide.md`.
-- README links to the new selection guide.
+## 2. Target and Package Configuration
 
----
+### Completed
 
-## 2. Performance Enhancements (Completed)
+- Package version: 4.0.0
+- Target frameworks: net11.0, net10.0, net9.0, net8.0
 
-This section was implemented for v3.2.0:
+### Future
 
-- Optimized `Values` enumeration with the lightweight `ValuesCollection`/`ValuesEnumerator` implementation in `MultiMapBase.ValuesCollection.cs` and `MultiMapBase.ValuesEnumerator.cs`.
-- Added the public `TryGetSpan(TKey, Span<TValue>, out int)` API across synchronous implementations; stack-buffer retrieval is covered by unit tests and BenchmarkDotNet benchmarks.
-- Optimized `RemoveRange` by grouping key-value pairs by key and performing one dictionary lookup per unique key across `MultiMapBase`, `MultiMapLock`, `MultiMapAsync`, and `ConcurrentMultiMap`.
+- Reassess TFM support only as framework support and downstream compatibility requirements change.
 
----
+## 3. Testing and Coverage
 
-## 3. Testing Enhancements (Completed)
+### Completed
 
-This section was implemented for v3.2.0:
+- 2,279 tests execute for each TFM.
+- The four-TFM matrix has 9,116 executions with zero failures and zero skips.
+- Fresh Coverlet results:
+  - Line: 97.00%-97.06% (3528-3530/3637)
+  - Branch: 93.45%-93.54% (1056-1057/1130)
+  - Method: 97.71% (341/349)
 
-- Added four FsCheck/NUnit property tests for add/containment, distinct counts, batched removals, and duplicate removal-input invariants.
-- Added a BenchmarkDotNet baseline-vs-batched RemoveRange regression benchmark for 100 and 1000 pairs.
-- Added FsCheck.NUnit 3.6.0 centrally, compatible with the NUnit 5 test project.
+### Future Test Work
 
----
+- Address the 1,700 CA1861 test-project findings only if test setup allocation is a measured bottleneck.
+- Add fault-injection tests if maintainers identify a reliability requirement.
+- Preserve coverage while changing implementation or concurrency behavior.
+- Add benchmark regression gates only if an enforceable performance policy is chosen.
+- Property tests and benchmark coverage may be expanded, but there is no claim that a missing test artifact is required for 4.0 completeness.
 
-## 4. API Enhancements (Completed)
+## 4. Independent Static Analysis and Duplication
 
-This section is now implemented in the codebase for v3.1.0:
+### Completed
 
-- Added `IMultiMap<TKey, TValue>.GetOrAdd(TKey, TValue)`, `IMultiMap<TKey, TValue>.GetOrAdd(TKey, Lazy<TValue>)`, and `IMultiMap<TKey, TValue>.CopyTo(KeyValuePair<TKey, TValue>[], int)`.
-- Added `IMultiMapAsync<TKey, TValue>.GetOrAddAsync(TKey, TValue, CancellationToken)`, `IMultiMapAsync<TKey, TValue>.GetOrAddAsync(TKey, Lazy<TValue>, CancellationToken)`, and `IMultiMapAsync<TKey, TValue>.CopyToAsync(KeyValuePair<TKey, TValue>[], int, CancellationToken)`.
-- Implemented the sync APIs in `MultiMapBase<TKey, TValue, TCollection>`, `MultiMapLock<TKey, TValue>`, and `ConcurrentMultiMap<TKey, TValue>`.
-- Implemented the async APIs in `MultiMapAsync<TKey, TValue>` following the existing fast/slow-path semaphore pattern.
-- Added unit tests in `MultiMapBase_UnitTests`, `MultiMapLock_UnitTests`, `ConcurrentMultiMap_UnitTests`, and `MultiMapAsync_UnitTests`.
+- Release build: 0 warnings and 0 errors.
+- Independent Nullable safety audit (2026-12-12): 34 production `.cs` files / 6,872 source lines; 63 nullable type declarations; 22 null-forgiving expressions; 2 `[NotNull]` flow contracts; 0 nullable suppressions or pragmas.
+- Roslyn analyzer sweep: 2,016 informational diagnostics, all in test/benchmark projects.
+- Production project: 0 analyzer diagnostics at informational severity.
+- Production duplication audit: 642/4,739 normalized window positions repeated in >=12-line exact windows (13.55%), across 257 repeated blocks.
+- Repository-wide audit: 6,312/27,312 normalized window positions repeated in >=12-line windows (23.11%).
+- Production source safety: 0 unsafe-code tokens, 0 warning suppressions, 0 catch clauses, 0 TODO/FIXME/HACK markers.
 
----
+### Nullable and Static-Analysis Follow-up
 
-## 5. Code Refactoring (Completed)
+1. **Low priority:** preserve argument and collection guards where null-forgiving expressions currently encode dictionary/enumerator invariants; add runtime-edge tests when these paths change.
+2. **Low priority:** review CA1861 constant-array allocations in tests; optimize only hotspots or reusable fixtures.
+3. **Low priority:** review benchmark CA1822/CA2012 suggestions because benchmark intent is not always compatible with static members or ValueTask patterns.
+4. **Behavior-preserving maintenance:** consider extracting repeated set-operation or lock/async protocol helpers only when a refactor reduces complexity and preserves existing tests.
+5. **Do not bulk-fix:** analyzer suggestions or nullable annotations without profile or behavior evidence would add churn without a demonstrated runtime or maintenance benefit.
 
-This section is now implemented in the codebase for v3.1.0:
+## 5. Benchmarking
 
-- Added `Helpers/MultiMapEqualityHelper.cs` and centralized shared equality precondition/key-loop logic.
-- Refactored duplicated `Equals` implementations in `MultiMapSet`, `MultiMapList`, `SortedMultiMap`, `ConcurrentMultiMap`, `MultiMapLock`, and `SimpleMultiMap` to use the helper.
-- Added `Helpers/AsyncReaderWriterLock.cs` and consolidated `MultiMapAsync` readers-writer semaphore orchestration behind a dedicated helper.
-- Preserved backward compatibility for existing tests/instrumentation by retaining `_writeLock` and `_readerLock` fields in `MultiMapAsync` while delegating protocol flow to the new helper.
-- Added regression coverage for comparer-asymmetry behavior in `MultiMapLock` typed-interface equality.
+### Completed
 
----
+- 237 benchmark cases completed.
+- BenchmarkDotNet 0.15.8 used ShortRun.
+- Recorded runtime: .NET 10.0.16.
+- Recorded SDK: 11.0.101.
 
-## 6. Diagnostic & Observability
+No future benchmark recommendation should describe a performance improvement until new measurements demonstrate it.
 
-### 6.1 Add Activity/Tracing Support (OpenTelemetry)
+## 6. Documentation
 
-**For v4.0+:**
+### Completed
 
-```csharp
-using System.Diagnostics;
+- README, XML documentation, release notes, benchmark documentation, usage guidance, implementation guidance, and current review documents reflect or should reflect the 4.0 repository state.
+- Obsolete SimpleMultiMap names are removed from the implemented API inventory.
+- Independent 2026-12-11 assessments are reflected in SECURITY/Release/Review docs with repository-scope language.
 
-public class MultiMapSet<TKey, TValue> : IMultiMap<TKey, TValue>
-{
-    private static readonly ActivitySource _activitySource = new("MultiMap");
+### Future Documentation
 
-    public void Add(TKey key, TValue value)
-    {
-        using var activity = _activitySource.StartActivity("Add");
-        activity?.SetTag("map.key.type", typeof(TKey).Name);
-        activity?.SetTag("map.value.type", typeof(TValue).Name);
+- Keep per-release migration and framework notes synchronized with package releases.
+- Add a concise implementation-selection table if maintainers choose to improve onboarding.
+- Add usage recipes or common-pitfall documentation only as targeted contributor-facing improvements.
 
-        // Implementation
-    }
-}
-```
+## 7. Independent Assessment Outcomes (2026-12-11)
 
-**Benefit:** Enables APM integration (DataDog, NewRelic, Application Insights).
+### Completed
 
-**Effort:** Low (1-2 hours)
-**Complexity:** Low
-**Benefit:** Medium (operational observability)
+- Security/vulnerability assessment found no exploitable vulnerabilities in repository code/package metadata scope.
+- Critical-issue assessment found no critical issues.
+- Medium findings:
+  - Corrected: `ConcurrentMultiMap.KeyCount` complexity claim in docs.
+  - Open: disposal of synchronized maps (`MultiMapLock`/`MultiMapAsync`) is not coordinated with in-flight operations; callers should quiesce external operations before disposal.
 
----
+## 8. Diagnostics and Observability
 
-### 6.2 Add EventSource for Performance Monitoring
+### Future Only
 
-```csharp
-[EventSource("MultiMap")]
-public sealed class MultiMapEventSource : EventSource
-{
-    public static MultiMapEventSource Log { get; } = new();
+OpenTelemetry `Activity` or EventSource support are optional proposals. They are not currently claimed as 4.0 features. If implemented later, add and verify public behavior, dependencies, event names, and tests before updating review status.
 
-    [Event(1)]
-    public void AddRangeBegin(string mapType, int itemCount)
-    {
-        WriteEvent(1, mapType, itemCount);
-    }
+## 9. Build and Dependency Maintenance
 
-    [Event(2)]
-    public void AddRangeEnd(string mapType, int actualAdded)
-    {
-        WriteEvent(2, mapType, actualAdded);
-    }
-}
-```
+### Current Best Practice
 
-**Benefit:** Lightweight runtime diagnostics.
+- Maintain deterministic and reproducible builds when supported by repository tooling.
+- Keep test and source packages intentional and documented.
+- Preserve the existing target/framework and package setup unless a planned change has explicit compatibility rationale.
 
-**Effort:** Low (1-2 hours)
-**Complexity:** Low
-**Benefit:** Medium (debugging, production monitoring)
+### Future
 
----
+- Preserve and maintain the existing central package-management configuration in `Directory.Packages.props`; evaluate future tooling changes separately.
+- Expand CI rules only as maintainers establish operational requirements.
 
-## 7. Source Generator Ideas (Completed)
+## 10. Prioritized Future Backlog
 
-This section is now implemented in the codebase for v3.3.0:
+1. **Low effort:** review test-project CA1861 findings and optimize only if allocation profiling identifies a meaningful hotspot.
+2. **Low effort:** review benchmark CA1822/CA2012 suggestions without changing benchmark semantics solely for analyzer compliance.
+3. **Low to medium effort:** add benchmark-regression policy and CI gating, if desired.
+4. **Medium effort:** investigate whether repeated lock/async and set-operation blocks can be safely extracted using existing tests.
+5. **Medium effort:** add optional diagnostics integration based on real operational requirements.
+6. **Future planning:** reassess target frameworks and implementation consolidation at later release boundaries.
 
-- Added `MultiMap.SourceGenerator` project with two generators:
-  - Zero-allocation enumerators for `Values` and `Keys` collections.
-  - Opt-in `IComparable` generation for sorted implementations.
+## 11. Guidance for Implementers
 
----
+- Verify against the actual 4.0 API rather than 3.x names or counts.
+- Do not reintroduce `SimpleMultiMap` types as current public surface.
+- Run only the validation selected for a real code change; this review task itself requires no build or test execution.
+- Update metrics in every relevant review document whenever a release or test run changes repository evidence.
 
-## 8. Documentation Improvements (Completed)
-
-This section is now implemented in project documentation for v3.1.0:
-
-- Added `Docs/UsagePatterns.md` and moved detailed usage recipes from `README.md`.
-- Added `Docs/CommonMistakes.md` and moved practical pitfalls guidance from `README.md`.
-- Added `Docs/ADRs/README.md` and `Docs/ADRs/ADR-001-MultiMapAsync-Reader-Writer-Protocol.md`.
-- Updated `README.md` to keep concise quick-start content and link to dedicated long-form documentation pages.
-
----
-
-## 9. Migration Path Suggestions
-
-### 9.1 Plan v4.0 Breaking Changes
-
-Consider for next major version:
-
-1. **Drop .NET 8 support** (EoS: Nov 2026) → require .NET 9+
-2. **Add `GetOrAdd` methods** (new functionality, non-breaking)
-3. **Rename `GetValuesCount` → `ValueCount`** (consistency; breaking)
-4. **Add `TryGetSpan` overload** (new, non-breaking)
-5. **Consolidate to 5 implementations** (mark 2 as obsolete for deprecation path)
-
-**Timeline:**
-- v3.1: Add deprecation warnings for v4.0 changes
-- v4.0 (Q4 2026): Release breaking changes
-
----
-
-## 10. Prioritized Action Items
-
-### Immediate (This Sprint)
-
-- [x] Add "Implementation Selection Guide" documentation
-- [x] Expand `.editorconfig` with analyzer rules
-- [x] Add `CopyTo` method for BCL compatibility
-
-**Effort:** 4 hours
-**Complexity:** Very Low
-**Impact:** Medium
-
----
-
-### Short-term (Next Sprint)
-
-- [x] Extract `MultiMapEqualityHelper` to reduce duplication
-- [x] Add "Common Mistakes" documentation
-- [x] Add "Usage Patterns" documentation
-
-**Effort:** 8 hours
-**Complexity:** Medium
-**Impact:** High
-
----
-
-### Medium-term (Q4 2026)
-
-- [x] Batch `RemoveRange` optimization
-- [x] Add `GetOrAdd` methods
-- [x] Implement benchmark regression tests
-- [x] Add property-based testing (FsCheck)
-
-**Effort:** 20 hours
-**Complexity:** Medium
-**Impact:** High
-
----
-
-### Long-term (v4.0, Q4 2026)
-
-- [x] Source generators for zero-allocation enumerators and opt-in comparable generation
-- [ ] OpenTelemetry/Activity support
-- [ ] EventSource for performance monitoring
-- [ ] Break .NET 8 support, simplify CI matrix
-- [ ] Consolidate to 5 core implementations
-
-**Effort:** 40+ hours
-**Complexity:** High
-**Impact:** Medium-High
-
----
-
-## Conclusion
-
-MultiMap is a mature, well-designed library. The recommended improvements are primarily:
-
-1. **Documentation enhancements** for user onboarding
-2. **Performance optimizations** (batching, Span-based methods)
-3. **Code refactoring** for maintainability (extract helpers)
-4. **Observability** features for production monitoring
-
-**No critical bugs or architectural issues identified.** The library is production-ready and exceeds industry quality standards for .NET collections libraries.
-
----
-
-**Last Updated:** 2026-12-05
-**Status:** Ready for Implementation
-**Maintainer:** TigoS
-**Repository:** https://github.com/TigoS/MultiMap
+**Last Updated:** 2026-12-12

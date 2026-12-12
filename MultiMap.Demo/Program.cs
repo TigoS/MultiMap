@@ -3,8 +3,8 @@ using MultiMap.Demo;
 using MultiMap.Helpers;
 using MultiMap.Interfaces;
 
-ISimpleMultiMap<string, int> multiMap1 = TestDataHelper.CreateSampleMultiMap1();
-ISimpleMultiMap<string, int> multiMap2 = TestDataHelper.CreateSampleMultiMap2();
+IMultiMap<string, int> multiMap1 = TestDataHelper.CreateSampleMultiMap1();
+IMultiMap<string, int> multiMap2 = TestDataHelper.CreateSampleMultiMap2();
 
 TestDataHelper.PrintMultiMap("MULTI MAP 1", multiMap1);
 TestDataHelper.PrintMultiMap("MULTI MAP 2", multiMap2);

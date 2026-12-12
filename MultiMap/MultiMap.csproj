@@ -8,7 +8,7 @@
 
     <!-- NuGet Package Metadata -->
     <PackageId>MultiMap</PackageId>
-    <Version>3.3.0</Version>
+    <Version>4.0.0</Version>
     <Authors>TigoS</Authors>
     <Description>A .NET library providing various multimap implementations — generic collections that associate each key with one or more values. Includes list-based, set-based, sorted, concurrent, reader-writer locked, and async variants with set-like extension methods. Targets .NET 11, .NET 10, .NET 9, and .NET 8.</Description>
     <PackageTags>multimap;dictionary;collection;concurrent;async;sorted;locked;data-structures;key-values-map;key-value-multimap</PackageTags>
@@ -23,14 +23,13 @@
     <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
     <PackageIcon Condition="Exists('..\icons8-nuget-shadow\icons8-nuget-48.png')">icons8-nuget-48.png</PackageIcon>
     <Copyright>© 2026 TigoS</Copyright>
-    <PackageReleaseNotes>3.3.0
+    <PackageReleaseNotes>4.0.0
 
-- Source generators: Added opt-in ComparableGenerationAttribute support for source-generated IComparable implementations on SortedMultiMap
-- Performance: Completed allocation-conscious Values enumeration; kept lightweight struct enumerators and span-based retrieval
-- Bug Fixes: Sorted RemoveRange batching now honors SortedDictionary comparer semantics
-- Testing: Added source-generation, zero-allocation enumeration, and sorted batching regression coverage
-- Benchmarks: Added source-generation/Values enumeration benchmarks with BenchmarkDotNet
-- Documentation: Updated README, testing, benchmarks, release notes, badges, and Review documentation
+- Breaking: Removed the obsolete IReadOnlySimpleMultiMap and ISimpleMultiMap interfaces and the SimpleMultiMap implementation
+- API: Consolidated the synchronous public contract around IReadOnlyMultiMap and IMultiMap; async contracts remain unchanged
+- Testing: 9,116 passing executions across net11.0, net10.0, net9.0, and net8.0 with 97.00%-97.06% line, 93.45%-93.54% branch, and 97.71% method coverage
+- Assessments: Independent 2026-12-11 security/vulnerability assessment found no exploitable vulnerabilities in repository scope; independent critical-issue assessment corrected concurrent KeyCount documentation and recorded a disposal coordination caveat for synchronized maps
+- Documentation: Refreshed API, migration, testing, benchmark, release, and review documentation for the 4.0 surface
 
 See the full Release Notes history: https://github.com/TigoS/MultiMap/blob/master/Docs/ReleaseNotes.md</PackageReleaseNotes>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
@@ -47,6 +46,7 @@ See the full Release Notes history: https://github.com/TigoS/MultiMap/blob/maste
 	<None Include="..\Docs\Benchmarks.md" Pack="true" PackagePath="\" Link="Docs\Benchmarks.md" />
 	<None Include="..\Docs\MigrationGuide.md" Pack="true" PackagePath="\" Link="Docs\MigrationGuide.md" />
 	<None Include="..\Docs\Testing.md" Pack="true" PackagePath="\" Link="Docs\Testing.md" />
+      <None Include="..\Docs\GeneratedTestingSummary.md" Pack="true" PackagePath="\" Link="Docs\GeneratedTestingSummary.md" />
     <None Include="..\Docs\ImplementationGuide.md" Pack="true" PackagePath="\" Link="Docs\ImplementationGuide.md" />
     <None Include="..\Docs\UsagePatterns.md" Pack="true" PackagePath="\" Link="Docs\UsagePatterns.md" />
     <None Include="..\Docs\CommonMistakes.md" Pack="true" PackagePath="\" Link="Docs\CommonMistakes.md" />
