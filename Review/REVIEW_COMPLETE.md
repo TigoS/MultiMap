@@ -1,6 +1,6 @@
 # MultiMap Solution Review - Review Complete
 
-> **State Sync: 2026-12-12** — Review reconciled to package **4.0.0**.
+> **State Sync: 2026-12-12** — Review reconciled to package **4.0.0**, including the quantified Nullable-safety audit.
 
 ## Deliverable Status
 
@@ -22,7 +22,8 @@ The review documentation now describes the repository as implemented, not as a 3
 - Benchmarks: 237/237 completed with BDN 0.15.8 ShortRun on .NET 10.0.16 / SDK 11.0.101
 - Independent security assessment (2026-12-11): no exploitable vulnerabilities in repository scope
 - Independent critical-issue assessment (2026-12-11): no critical issues; two medium findings
-- Release build audit: 0 warnings and 0 errors
+- Release build audit: 0 warnings and 0 errors across net11/net10/net9/net8
+- Independent Nullable audit (2026-12-12): 34 production `.cs` files / 6,872 lines; 63 nullable type declarations; 22 null-forgiving expressions; 2 `NotNull` flow contracts; 0 nullable suppressions
 - Roslyn info-level analyzer audit: 2,016 findings, 0 in the production project
 - Production duplication: 642/4,739 normalized window positions (13.55%) at >=12-line exact windows
 
@@ -40,6 +41,7 @@ The review documentation now describes the repository as implemented, not as a 3
 - [x] Independent critical-issue assessment completed
 - [x] Review documents synchronized to the current repository state
 - [x] Independent release-build and Roslyn analyzer audit completed
+- [x] Independent quantified Nullable safety audit completed
 - [x] Quantified production and repository-wide duplication audits completed
 
 ## Future Recommendations

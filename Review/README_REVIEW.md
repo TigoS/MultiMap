@@ -1,6 +1,6 @@
 # MultiMap Solution Review - Publishing Index
 
-> **State Sync: 2026-12-12** — Package **4.0.0**; independent static-analysis and duplication audits included.
+> **State Sync: 2026-12-12** — Package **4.0.0**; independent static-analysis, Nullable-safety, and duplication audits included.
 
 **Solution:** MultiMap (`net11.0`, `net10.0`, `net9.0`, `net8.0`)  
 **Status:** Mature 4.0 repository review; production suitability remains deployment-specific
@@ -39,6 +39,7 @@ Page counts use 250 words per publishing page. Reading times use 200 words per m
 | Benchmarks | 237/237 completed; BenchmarkDotNet 0.15.8 ShortRun |
 | Release build | 0 warnings; 0 errors |
 | Static analysis | 2,016 Roslyn informational findings, all outside the production `MultiMap` project |
+| Nullable safety | 34 production `.cs` files / 6,872 lines; 63 nullable type declarations; 22 null-forgiving expressions; 2 `NotNull` contracts; 0 suppressions |
 | Production duplication | 642/4,739 normalized window positions (13.55%) at >=12-line exact normalized windows |
 | Independent security assessment | Completed 2026-12-11; no exploitable vulnerabilities in repository scope |
 | Independent critical-issue assessment | Completed 2026-12-11; no critical issues; two medium findings |

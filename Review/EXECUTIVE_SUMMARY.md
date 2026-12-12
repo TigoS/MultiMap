@@ -1,6 +1,6 @@
 # MultiMap Solution Review: Executive Summary
 
-> **State Sync: 2026-12-12** — Package **4.0.0**; static-analysis and duplication audits included.
+> **State Sync: 2026-12-12** — Package **4.0.0**; static-analysis, Nullable-safety, and duplication audits included.
 
 **Status:** Current 4.0 repository state reviewed; production suitability is deployment-specific
 **Targets:** net11, net10, net9, net8
@@ -37,7 +37,7 @@
 | Benchmarks | 237 cases reported (2026-12-10) | 153+37+38+5+4 | ✅ Complete |
 | Static Analysis | 0 build warnings/errors; 2,016 Roslyn info diagnostics in test/benchmark projects, 0 production-project diagnostics | Independent .NET build + `dotnet format` analyzer audit | ⚠️ Informational backlog |
 | Code Duplication | 642 of 4,739 production normalized window positions in repeated >=12-line windows (13.55%) | Exact normalized 12-line window audit | ⚠️ Quantified review finding |
-| Nullable Safety | Nullable refs enabled; no quantified audit performed | Not assessed | Qualitative |
+| Nullable Safety | 34 production `.cs` files / 6,872 lines; 63 nullable type declarations; 22 null-forgiving expressions; 0 nullable suppressions | Independent 2026-12-12 Release build and source-pattern audit | ✅ Quantified |
 | Security Review | Independently performed (2026-12-11) | No exploitable vulnerabilities found in reviewed repository scope | ✅ Completed |
 | Critical-Issue Assessment | Independently performed (2026-12-11) | No critical issues; two medium issues identified (one corrected doc claim, one disposal caveat) | ✅ Completed |
 
@@ -52,13 +52,14 @@
 - Largest informational cluster: **1,700 CA1861** findings in test code for avoiding repeatedly allocated constant arrays. This is a test-suite optimization concern, not a runtime production warning.
 - Benchmark/test-specific clusters include **155 CA1822**, **89 CA2012**, **64 CA1859**, and smaller CA1865/CA1825 groups.
 - Production duplication audit: **34 files / 4,739 normalized nonblank lines**. At a >=12-line exact normalized-window threshold, **257 repeated blocks cover 642 window-start positions (13.55%)**.
+- Independent Nullable audit: **34 production `.cs` files / 6,872 source lines**; 63 nullable type declarations, 22 null-forgiving expressions, 2 `[NotNull]` flow-contract attributes, and 0 nullable pragma/suppress-message disables. The Release build for net11/net10/net9/net8 completed with 0 warnings and 0 errors.
 - Production source: **0 unsafe tokens, 0 warning suppressions, 0 catch clauses, 0 TODO/FIXME/HACK markers**. The repetition is concentrated in set operations, async/lock protocol paths, and structurally repeated guards/finally blocks.
 
 ### Strengths
 
 1. **No Critical Functional Issue Identified in This Review Scope**
    - Clean compilation, all 9,116 matrix executions pass
-   - No null-safety violations or unsafe code
+   - Quantified Nullable audit completed: 63 nullable type declarations, 22 null-forgiving expressions, 2 `NotNull` flow contracts, and 0 suppression directives; no compiler nullable warnings in production
    - Independent critical-issue review found two medium items: a corrected `ConcurrentMultiMap.KeyCount` documentation claim and a remaining disposal/in-flight-operation caveat for synchronized maps
 
 2. **Exceptional Test Coverage**

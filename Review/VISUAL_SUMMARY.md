@@ -1,6 +1,6 @@
 # MultiMap Solution Review - Visual Summary
 
-> **State Sync: 2026-12-12** — Package **4.0.0**; static-analysis and duplication evidence refreshed.
+> **State Sync: 2026-12-12** — Package **4.0.0**; static-analysis, Nullable-safety, and duplication evidence refreshed.
 
 ## Publishing Navigation
 
@@ -266,6 +266,8 @@ MultiMap stands alone as the most feature-complete, performant, and well-tested 
 - [x] 97.00%-97.06% line coverage range
 - [x] No external dependencies
 - [x] Modern C# patterns (C# 14, nullable refs)
+- [x] Independent Nullable audit: 63 nullable type declarations, 22 null-forgiving expressions, 2 `NotNull` contracts, 0 suppressions
+- [x] Production Release build across net11/net10/net9/net8: 0 warnings and 0 errors
 - [x] Proper resource cleanup
 - [x] Comprehensive documentation
 - [x] Multi-framework support (.NET 8/9/10/11)

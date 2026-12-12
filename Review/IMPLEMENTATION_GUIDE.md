@@ -1,6 +1,6 @@
 # MultiMap Solution: Code Improvements and Implementation Guide
 
-> **State Sync: 2026-12-12** — The repository package is **4.0.0**. Items marked complete describe implemented 4.0/current repository state. Items marked future are recommendations only.
+> **State Sync: 2026-12-12** — The repository package is **4.0.0**; Nullable-safety evidence is included. Items marked complete describe implemented 4.0/current repository state. Items marked future are recommendations only.
 
 ## 1. API and Implementation State
 
@@ -60,18 +60,20 @@
 ### Completed
 
 - Release build: 0 warnings and 0 errors.
+- Independent Nullable safety audit (2026-12-12): 34 production `.cs` files / 6,872 source lines; 63 nullable type declarations; 22 null-forgiving expressions; 2 `[NotNull]` flow contracts; 0 nullable suppressions or pragmas.
 - Roslyn analyzer sweep: 2,016 informational diagnostics, all in test/benchmark projects.
 - Production project: 0 analyzer diagnostics at informational severity.
 - Production duplication audit: 642/4,739 normalized window positions repeated in >=12-line exact windows (13.55%), across 257 repeated blocks.
 - Repository-wide audit: 6,312/27,312 normalized window positions repeated in >=12-line windows (23.11%).
 - Production source safety: 0 unsafe-code tokens, 0 warning suppressions, 0 catch clauses, 0 TODO/FIXME/HACK markers.
 
-### Static-Analysis Follow-up
+### Nullable and Static-Analysis Follow-up
 
-1. **Low priority:** review CA1861 constant-array allocations in tests; optimize only hotspots or reusable fixtures.
-2. **Low priority:** review benchmark CA1822/CA2012 suggestions because benchmark intent is not always compatible with static members or ValueTask patterns.
-3. **Behavior-preserving maintenance:** consider extracting repeated set-operation or lock/async protocol helpers only when a refactor reduces complexity and preserves existing tests.
-4. **Do not bulk-fix:** analyzer suggestions without profile or behavior evidence would add churn without a demonstrated runtime or maintenance benefit.
+1. **Low priority:** preserve argument and collection guards where null-forgiving expressions currently encode dictionary/enumerator invariants; add runtime-edge tests when these paths change.
+2. **Low priority:** review CA1861 constant-array allocations in tests; optimize only hotspots or reusable fixtures.
+3. **Low priority:** review benchmark CA1822/CA2012 suggestions because benchmark intent is not always compatible with static members or ValueTask patterns.
+4. **Behavior-preserving maintenance:** consider extracting repeated set-operation or lock/async protocol helpers only when a refactor reduces complexity and preserves existing tests.
+5. **Do not bulk-fix:** analyzer suggestions or nullable annotations without profile or behavior evidence would add churn without a demonstrated runtime or maintenance benefit.
 
 ## 5. Benchmarking
 
