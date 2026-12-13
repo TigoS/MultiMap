@@ -76,9 +76,6 @@ public sealed partial class MultiMapLock<TKey, TValue>
     public override bool Equals(object? obj) => Equals(obj as MultiMapLock<TKey, TValue>);
 
     /// <inheritdoc/>
-    public bool Equals(IReadOnlySimpleMultiMap<TKey, TValue>? other) => Equals(other as IReadOnlyMultiMap<TKey, TValue>);
-
-    /// <inheritdoc/>
     public bool Equals(IReadOnlyMultiMap<TKey, TValue>? other)
     {
         if (other is null)

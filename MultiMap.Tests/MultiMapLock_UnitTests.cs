@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using MultiMap.Entities;
 using MultiMap.Interfaces;
 
@@ -2843,6 +2844,50 @@ public class MultiMapLock_ExtraStressTests
         var map = new MultiMapLock<string, int>();
         map.Dispose();
         Assert.Throws<ObjectDisposedException>(() => map.Add("k", 1));
+    }
+
+    [Test]
+    [Category("Stress")]
+    [Category("Concurrent")]
+    public void Dispose_RacingWithOperations_OnlyExpectedExceptionsOccur()
+    {
+        var map = new MultiMapLock<string, int>();
+        var unexpected = new ConcurrentQueue<Exception>();
+        using var started = new ManualResetEventSlim(false);
+
+        var worker = Task.Run(() =>
+        {
+            started.Set();
+            for (int i = 0; i < 300; i++)
+            {
+                try
+                {
+                    map.Add($"k{i % 10}", i);
+                    map.Remove($"k{i % 10}", i);
+                    map.RemoveKey($"k{i % 10}");
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+                catch (Exception ex)
+                {
+                    unexpected.Enqueue(ex);
+                    return;
+                }
+            }
+        });
+
+        Assert.That(started.Wait(TimeSpan.FromSeconds(5)), Is.True, "Worker did not start in time");
+
+        var disposer = Task.Run(() =>
+        {
+            Thread.Sleep(5);
+            map.Dispose();
+        });
+
+        Assert.DoesNotThrow(() => Task.WaitAll(worker, disposer));
+        Assert.That(unexpected, Is.Empty);
+        map.Dispose();
     }
 }
 

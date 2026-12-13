@@ -1,38 +1,49 @@
 # MultiMap Solution Review & Recommendations
 
-> ✅ **State Sync (2026-12-04):** The current repository now targets **.NET 11 / 10 / 9 / 8**, reports **2,445 unique tests** (**9,780 matrix executions**) with **0 failures**, and fresh aggregated Coverlet metrics of **97.79% line / 94.29% branch / 98.95% method**. v3.3.0 adds opt-in comparable source generation for `SortedMultiMap` and retains `TryGetSpan` and the optimized `Values` enumerator implementation.
-> 
-> ⚠️ This file still contains parts of the original January 2026 narrative; where numbers differ, the values in this sync note and `Docs/Testing.md` take precedence.
+> **State Sync: 2026-12-12** — Package **4.0.0**; static-analysis, Nullable-safety, and duplication audits included. This review describes implemented state and future recommendations separately.
 
 ## Executive Summary
 
-**MultiMap** is a mature, well-engineered .NET library providing seven distinct multimap implementations with comprehensive test coverage (**9,780 matrix executions**, **97.79% aggregate line coverage**) and robust documentation. The codebase demonstrates strong architectural practices, excellent separation of concerns, and production-ready code quality.
+MultiMap 4.0 provides four public interfaces and six concrete implementations across net11.0, net10.0, net9.0, and net8.0. The current test matrix completes 9,116 executions (2,279 per TFM) with zero failures and zero skips. Fresh Coverlet results are 97.00%-97.06% line, 93.45%-93.54% branch, and 97.71% method coverage. All 237 BenchmarkDotNet cases completed under the recorded ShortRun environment. Independent 2026-12-11 security assessment found no exploitable vulnerabilities in repository scope; independent critical-issue assessment found no critical issues and two medium findings (one corrected documentation claim and one disposal caveat).
 
 ### Overall Assessment
 - ✅ **Excellent code quality** with consistent patterns and SOLID principles
 - ✅ **Outstanding test coverage** across four .NET versions (11, 10, 9, 8)
 - ✅ **Well-documented** with XML docs and comprehensive README/guides
 - ✅ **Performance-conscious** with benchmarks and optimization insights
-- ⚠️ **Minor improvements** available in specific areas (see recommendations)
 
 ---
 
 ## 1. Architecture & Design
+
+### Public API
+
+- `IReadOnlyMultiMap<TKey, TValue>`
+- `IMultiMap<TKey, TValue>`
+- `IReadOnlyMultiMapAsync<TKey, TValue>`
+- `IMultiMapAsync<TKey, TValue>`
+
+### Concrete Implementations
+
+- `MultiMapList<TKey, TValue>`
+- `MultiMapSet<TKey, TValue>`
+- `SortedMultiMap<TKey, TValue>`
+- `ConcurrentMultiMap<TKey, TValue>`
+- `MultiMapLock<TKey, TValue>`
+- `MultiMapAsync<TKey, TValue>`
+
+The obsolete `IReadOnlySimpleMultiMap`, `ISimpleMultiMap`, and `SimpleMultiMap` types are not part of the 4.0 implementation.
 
 ### Strengths
 
 #### 1.1 Clean Inheritance Hierarchy
 The solution employs a well-structured inheritance model:
 ```
-IReadOnlySimpleMultiMap (read-only base interface)
-    ↓
-ISimpleMultiMap (mutable base)
-    ↓
-IReadOnlyMultiMap (extended read-only)
+IReadOnlyMultiMap (read-only base interface)
     ↓
 IMultiMap (full featured mutable)
 ```
-Each implementation (MultiMapSet, MultiMapList, SortedMultiMap, etc.) inherits from `MultiMapBase<TKey, TValue, TCollection>` which provides shared logic.
+`MultiMapList`, `MultiMapSet`, and `SortedMultiMap` inherit from `MultiMapBase<TKey, TValue, TCollection>`. `ConcurrentMultiMap` uses `ConcurrentMultiMapBase`, while `MultiMapLock` and `MultiMapAsync` implement their respective public interfaces directly.
 
 **✅ Recommendation:** Status quo—this is excellent OOP design.
 
@@ -41,23 +52,18 @@ Each implementation (MultiMapSet, MultiMapList, SortedMultiMap, etc.) inherits f
 - Partial classes elegantly partition functionality (e.g., `MultiMapAsync.Read.cs`, `MultiMapAsync.Write.cs`)
 - Concrete implementations properly constrain generics with `notnull` constraints
 
-**✅ Recommendation:** Continue this pattern; it's production-grade.
+**✅ Recommendation:** Continue this pattern unless future design requirements justify a change.
 
 #### 1.3 Thoughtful Concurrency Model
 Three thread-safety levels provide appropriate trade-offs:
-- **ConcurrentMultiMap**: Lock-free (ConcurrentDictionary + ConcurrentSet)
+- **ConcurrentMultiMap**: Nested `ConcurrentDictionary`-backed storage without explicit application-level locks (framework collections may coordinate internally)
 - **MultiMapLock**: Reader-writer locking (ReaderWriterLockSlim)
 - **MultiMapAsync**: Custom async reader-writer semaphore protocol
 
-**✅ Recommendation:** Consider documenting when to choose each in a "Choosing the Right Implementation" guide.
+#### 1.4 Code Quality & Best Practices
 
----
 
-## 2. Code Quality & Best Practices
-
-### Strengths
-
-#### 2.1 Consistent Null Validation
+##### 1.4.1 Consistent Null Validation
 - Uses `ArgumentNullException.ThrowIfNull()` (modern pattern)
 - Custom `Guard.NotNullMessage()` for detailed messages
 - Guard.cs is well-organized for future extensions
@@ -70,14 +76,17 @@ Guard.NotNullMessage(values, nameof(values), "Values collection cannot be null")
 
 **✅ Status:** Excellent; continues best practices.
 
-#### 2.2 Nullable Reference Types Enabled
-- `<Nullable>enable</Nullable>` set in all projects
-- Proper `#nullable enable/disable` use where needed
-- Tests suppress CS8618 warning appropriately for [SetUp] fields
+##### 1.4.2 Nullable Reference Types Enabled
+- Independent 2026-12-12 production-source count: 34 `.cs` files / 6,872 source lines
+- `<Nullable>enable</Nullable>` is configured in `Directory.Build.props` and the `MultiMap` project
+- 63 nullable type declarations and 22 null-forgiving expressions were found in production source
+- 2 `[NotNull]` flow-contract attributes are used by `Guard`; 0 `#nullable disable`, pragma-warning, or `SuppressMessage` nullable suppressions were found
+- Release build across net11.0/net10.0/net9.0/net8.0: 0 warnings and 0 errors
+- The null-forgiving expressions are concentrated in established collection/dictionary and enumerator paths; they are not evidence of compiler warnings but should remain behavior-sensitive during refactors
 
-**✅ Status:** Production-ready.
+**✅ Status:** Quantified and compiler-clean for the current production project; production suitability remains deployment-specific.
 
-#### 2.3 Modern C# Features
+##### 1.4.3 Modern C# Features
 - File-scoped namespaces (implicit usings)
 - C# 14 language features (LangVersion=14.0)
 - Targets .NET 8, 9, 10—aligns with current LTS/current release strategy
@@ -85,7 +94,7 @@ Guard.NotNullMessage(values, nameof(values), "Values collection cannot be null")
 
 **✅ Status:** Future-proof and modern.
 
-#### 2.4 Strong Interface Segregation
+##### 1.4.4 Strong Interface Segregation
 - Read-only interfaces separate from mutable
 - Async interfaces segregate concurrent concerns
 - Each implementation can be tested against narrow contracts
@@ -94,13 +103,30 @@ Guard.NotNullMessage(values, nameof(values), "Values collection cannot be null")
 
 ---
 
+## 2. Concurrency and Collection Strategies
+
+- `ConcurrentMultiMap` uses concurrent collection-oriented behavior.
+- `MultiMapLock` uses reader-writer locking synchronization.
+- `MultiMapAsync` provides async reader-writer coordination.
+- `MultiMapList`, `MultiMapSet`, and `SortedMultiMap` provide list, set, and ordered collection strategies.
+
+**✅ Status:** Security review was independently performed for repository scope (no exploitable vulnerabilities found). Performance claims remain bounded to measured benchmark evidence.
+
 ## 3. Testing & Coverage
+
+- 2,279 tests per target framework
+- 9,116 matrix executions
+- 0 failures
+- 0 skips
+- Line coverage: 97.00%-97.06% (3528-3530/3637)
+- Branch coverage: 93.45%-93.54% (1056-1057/1130)
+- Method coverage: 97.71% (341/349)
 
 ### Strengths
 
 #### 3.1 Comprehensive Test Suite
-- **2,445 tests** per framework, **9,780 matrix executions** across net8.0/net9.0/net10.0/net11.0
-- **97.79% line coverage**, 94.29% branch coverage, 98.95% method coverage in fresh aggregated Coverlet reports
+- **2,279 tests** per framework, **9,116 matrix executions** across net8.0/net9.0/net10.0/net11.0
+- **97.00%-97.06% line coverage**, 93.45%-93.54% branch coverage, and 97.71% method coverage in the 2026-12-11 separate per-TFM Coverlet runs (net10/net9/net8 at the lower line/branch values; net11 at the upper values)
 - Tests organized by fixture type and concern (boundary conditions, stress, concurrency)
 - Concurrent stress tests validate thread-safety guarantees
 
@@ -121,46 +147,64 @@ Excellent test file structure:
 
 **✅ Status:** Best-in-class for a library.
 
-#### 3.3 NUnit 5 Migration
-- Recently updated to NUnit 5.0.0 (from 4.6.1)
-- All `Assert.ThrowsAsync` calls properly awaited
-- Test methods correctly marked `async Task`
+### Testing Recommendations
 
-**✅ Status:** Up-to-date and properly migrated.
+- Maintain coverage when implementation behavior changes.
+- Add fault-injection scenarios only if they address a concrete reliability concern.
+- Keep benchmark-regression policy separate from functional test status.
 
-### Recommendations
+## 4. Static Analysis and Code Duplication
 
-#### 3.3.1 Add Fault Injection / Chaos Testing (Nice-to-have)
-Currently no explicit chaos tests. Consider adding:
-- Simulated SemaphoreSlim starvation scenarios for MultiMapAsync
-- Intentional dictionary races to validate recovery logic
-- Thread pool saturation scenarios for ConcurrentMultiMap
+### Independent Static Analysis
 
-**Effort:** Medium | **Impact:** High for reliability
-**Priority:** Nice-to-have (current coverage is already exceptional)
+The independent audit used two checks:
 
-#### 3.3.2 Document Test Coverage Report Generation
-Add a quick-start guide in `Docs/Testing.md` for generating coverage reports locally:
-```bash
-dotnet test --collect:"XPlat Code Coverage"
-# or
-dotnet tool install -g dotnet-coverage
-dotnet-coverage collect -f cobertura -o coverage.xml dotnet test
-```
+1. **Release build:** `dotnet build MultiMap.slnx --configuration Release` completed with 0 warnings and 0 errors.
+2. **Roslyn info-level analyzer sweep:** `dotnet format MultiMap.slnx analyzers --verify-no-changes --severity info --no-restore` reported 2,016 informational diagnostics across six rules.
 
-**Effort:** Low | **Impact:** Medium
-**Priority:** Low (mainly for contributor convenience)
+| Diagnostic | Count | Project concentration | Assessment |
+|---|---:|---|---|
+| CA1861 | 1,700 | Test project | Constant-array allocation candidates, primarily test setup |
+| CA1822 | 155 | Benchmark project | Benchmark methods can be static; no production defect |
+| CA2012 | 89 | Benchmark 73 / test 16 | ValueTask usage review; benchmark/test-only |
+| CA1859 | 64 | Test project | Concrete-type preference opportunities |
+| CA1865 | 4 | Test project | String-method optimization candidates |
+| CA1825 | 4 | Test project | Array.Empty-style optimization candidates |
 
----
+No informational diagnostic was reported for the production `MultiMap` project. The build is therefore clean by compiler and standard warning severity, while test/benchmark code retains a non-blocking optimization backlog.
 
-## 4. Documentation
+### Quantified Duplication Audit
+
+The Windows-native audit normalized C# sources by removing comments and replacing string/character literals with placeholders. It counted exact normalized sliding windows at 6, 8, and 12 lines and excluded `bin/`, `obj/`, and `.git/` paths.
+
+| Scope | Files | Normalized lines | >=12-line repeated blocks | Covered window positions | Window coverage |
+|---|---:|---:|---:|---:|---:|
+| Production `MultiMap` | 34 | 4,739 | 257 | 642 | 13.55% |
+| Repository C# sources | 57 | 27,312 | 2,094 | 6,312 | 23.11% |
+
+The production repetitions are concentrated in set-operation implementations, lock/async protocol paths, repeated guards, and `_count`/`finally` patterns. Repository-wide duplication is higher because benchmark/test fixtures intentionally repeat setup and parameter matrices. This is a maintainability signal, not a defect claim: 13.55% window coverage is moderate and should be tracked when changing shared protocols or set operations.
+
+### Static Source Safeguards
+
+- 34 production C# files / 4,739 normalized code lines
+- 0 unsafe-code tokens
+- 0 warning-suppression directives
+- 0 catch clauses
+- 21 throw statements
+- 0 TODO/FIXME/HACK markers
+
+**Status:** No build-blocking static-analysis issue was found. Follow-up should prioritize CA1861 in tests and repeated protocol/set-operation code in production only if a behavior-preserving refactor is demonstrably simpler and better tested.
+
+## 5. Documentation
+
+Current project documentation should describe four interfaces, six concrete implementations, 4.0 package state, and removal of SimpleMultiMap types. Release notes and implementation guides should distinguish historical 3.x work from current 4.0 status.
 
 ### Strengths
 
 #### 4.1 Comprehensive README
 - Clear feature overview with badges
-- 7 implementation comparison table
-- Known limitations section (esp. SortedMultiMap constraint, ConcurrentSet.Count staleness)
+- Six-implementation comparison table
+- Known limitations section (especially the `SortedMultiMap` comparer constraint and concurrent-observation caveats)
 - Performance benchmarks with detailed analysis
 - Set operations documentation with extension methods
 
@@ -171,69 +215,16 @@ dotnet-coverage collect -f cobertura -o coverage.xml dotnet test
 - Type/parameter summaries are clear and specific
 
 #### 4.3 Release Notes
-- Detailed changelog with version history (v1.0.0 → v3.0.2)
+- Detailed changelog with version history from v1.0.0 through the current 4.0.0 release
 - Bug fixes and performance improvements clearly documented
 - Migration guide included
 
-### Recommendations
+## 6. Performance & Benchmarking
 
-#### 4.4.1 Add Usage Patterns Guide
-Create `Docs/UsagePatterns.md` with:
-```markdown
-## Common Usage Patterns
-
-### 1. Multi-valued Dictionary (List-based)
-```csharp
-var map = new MultiMapList<string, int>();
-map.Add("scores", 100);
-map.Add("scores", 85);
-```
-
-### 2. Concurrent Scoring System
-```csharp
-var map = new ConcurrentMultiMap<string, long>();
-// Multiple threads safely add scores
-```
-
-### 3. Async Aggregation Pipeline
-```csharp
-var map = new MultiMapAsync<string, object>();
-await map.AddAsync("cache_key", item);
-```
-```
-
-**Effort:** Low | **Impact:** Medium (improves user onboarding)
-**Priority:** Medium
-
-#### 4.4.2 Add "Performance Tuning" Section
-Document in `Docs/Benchmarks.md`:
-- When to pre-size with `Capacity` (avoid rehashing)
-- Why `MultiMapList` beats `MultiMapSet` for unordered workloads
-- When concurrent overhead (202 ns per Add) justifies choice
-- Trade-offs table: throughput vs. uniqueness enforcement
-
-**Effort:** Low | **Impact:** Medium
-**Priority:** Medium
-
-#### 4.4.3 Clarify Async Reader-Writer Semantics
-The `MultiMapAsync` reader-writer locking protocol is complex and well-documented in code comments, but add a brief visual diagram in docs:
-
-```
-Readers hold _writeLock (blocking writers)
-  ↓
-_readerLock guards _activeReaders counter
-  ↓
-Last reader releases _writeLock
-  ↓
-Writers proceed
-```
-
-**Effort:** Low | **Impact:** High (prevents misuse)
-**Priority:** Medium
-
----
-
-## 5. Performance & Benchmarking
+- 237 of 237 benchmark cases completed.
+- BenchmarkDotNet 0.15.8 ShortRun.
+- .NET 10.0.16.
+- SDK 11.0.101.
 
 ### Strengths
 
@@ -248,45 +239,17 @@ Writers proceed
 - `AddRange` batching cursor avoids per-item `TryGetValue`
 - Race condition fixes without sacrificing throughput
 
-**✅ Status:** Excellent optimization mindset.
+**✅ Status:** Excellent optimization mindset. Recorded benchmark completion establishes coverage of the benchmark suite, not a claim of competitiveness or a future performance improvement.
 
-### Recommendations
-
-#### 5.3.1 Add Allocation Profiling
-Include in benchmarks (BenchmarkDotNet has memory diagnostics):
-```csharp
-[MemoryDiagnoser]
-public class AddRangeBenchmarks
-{
-    [Benchmark]
-    public void AddRange_Batched() { ... }
-}
-```
-Output: Gen 0/1/2 collections, allocated bytes per operation.
-
-**Effort:** Low | **Impact:** Medium (identifies GC pressure)
-**Priority:** Low (current benchmarks sufficient)
-
-#### 5.3.2 Document when to use List vs. Set
-The benchmark table shows `MultiMapList` is ~1.7x faster at Add (46 ns vs. 81 ns). Clarify in docs:
-- **MultiMapList**: Allows duplicate values, O(1) add, unordered
-- **MultiMapSet**: Unique values only, O(log n) add, unordered
-- **SortedMultiMap**: Unique values, O(log n) add, **ordered**
-
-**Effort:** Low | **Impact:** High (improves selection process)
-**Priority:** Medium
-
----
-
-## 6. Code Organization & Maintainability
+## 7. Code Organization & Maintainability
 
 ### Strengths
 
 #### 6.1 Clear Project Structure
 ```
 MultiMap/
-├── Interfaces/          # 6 trait-like interfaces
-├── Entities/            # 7 concrete + base implementations
+├── Interfaces/          # 4 trait-like interfaces
+├── Entities/            # 6 concrete + base implementations
 ├── Helpers/             # Guards, extensions, polyfills
 └── *.md                 # Comprehensive docs
 ```
@@ -307,48 +270,13 @@ Each file is focused and under ~200 lines, improving navigability.
 
 **✅ Status:** Professional-grade consistency.
 
-### Recommendations
-
-#### 6.4.1 ✅ Analyzer Configuration File (COMPLETED)
-The `.editorconfig` has been updated with rules for:
-```editorconfig
-# Enforce async patterns
-csharp_style_prefer_simple_using_statement = true:suggestion
-csharp_style_inlined_variable_declaration = true:suggestion
-
-# Encourage XML docs on public members
-dotnet_diagnostic.CS1591.severity = warning
-
-# File-scoped namespaces
-csharp_style_namespace_declarations = file_scoped:warning
-```
-
-**Status:** ✅ Implemented | **Impact:** Low (consistency enforcement)
-**Priority:** Low (current code already follows)
-
-#### 6.4.2 Add `Directory.Build.props`
-Centralize common properties for faster builds and consistency:
-```xml
-<Project>
-  <PropertyGroup>
-    <LangVersion>14.0</LangVersion>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-</Project>
-```
-
-**Effort:** Very Low | **Impact:** Low (DRY principle)
-**Priority:** Low (projects are already small)
-
----
-
-## 7. Security & Error Handling
+## 8. Security & Error Handling
 
 ### Strengths
 
 #### 7.1 Proper Null Handling
-- No bare `!` null-forgiving operators in production code
+- Independent audit found 22 null-forgiving expressions in production code and 0 nullable-suppression directives
+- The `!` uses are concentrated in collection/dictionary and enumerator invariants that the compiler cannot express at that point
 - Explicit null checks with appropriate exceptions
 - Parameter validation on entry points
 
@@ -367,24 +295,16 @@ All methods document their exceptions:
 - `MultiMapLock` and `MultiMapAsync` implement `IDisposable` / `IAsyncDisposable`
 - `ObjectDisposedException` thrown on post-disposal access
 - Tests validate disposal behavior
+- Independent critical-issue assessment identified a medium caveat: disposal is not serialized against in-flight operations, so callers should quiesce external operations before disposal
 
-**✅ Status:** Production-ready error handling.
+**✅ Status:** Implemented error-handling and disposal paths are documented and tested in the reviewed repository; disposal coordination caveat remains open.
 
-### Recommendations
+## 9. Dependencies & Package Management
 
-#### 7.4.1 Consider Deprecation Support (Future)
-If breaking changes are planned for v4.0, add:
-```csharp
-[Obsolete("Use MultiMapSet instead. Removing in v4.0.", false)]
-public class LegacyMultiMap { }
-```
 
-**Effort:** Very Low | **Impact:** High (smooth transitions)
-**Priority:** Low (not urgent; good for future planning)
-
----
-
-## 8. Dependencies & Package Management
+- Package: 4.0.0
+- Targets: net11.0, net10.0, net9.0, net8.0
+- Reproducible-build, package metadata, XML documentation, test dependencies, and analyzers should continue to be maintained according to repository configuration.
 
 ### Analysis
 
@@ -396,8 +316,8 @@ public class LegacyMultiMap { }
 
 #### 8.2 Test Dependencies
 - NUnit 5.0.0 (well-maintained, current)
-- Microsoft.NET.Test.Sdk 18.11.0 (latest)
-- coverlet.collector 10.1.0 (latest)
+- Microsoft.NET.Test.Sdk 18.13.0 (latest)
+- coverlet.collector 10.1.1 (latest)
 
 #### 8.3 Benchmark Dependencies
 - BenchmarkDotNet (current)
@@ -405,41 +325,14 @@ public class LegacyMultiMap { }
 
 **✅ Status:** No concerning version gaps.
 
-### Recommendations
-
-#### 8.4.1 Lock Package Versions
-Add `Directory.Packages.props`:
-```xml
-<Project>
-  <ItemGroup>
-    <PackageReference Include="NUnit" Version="5.0.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-  </ItemGroup>
-</Project>
-```
-
-**Effort:** Low | **Impact:** Medium (prevents accidental drift)
-**Priority:** Low
-
-#### 8.4.2 Monitor .NET 11 RC Readiness
-Once .NET 11 RC appears, test against it to stay ahead:
-```xml
-<TargetFrameworks>net11.0;net10.0;net9.0;net8.0</TargetFrameworks>
-```
-
-**Effort:** Very Low (CI job) | **Impact:** High (early adoption)
-**Priority:** Low (future consideration)
-
----
-
-## 9. Build & CI/CD
+## 10. Build & CI/CD
 
 ### Analysis
 
 #### 9.1 Project Configuration
-- Multi-targeted to net8.0, net9.0, net10.0
+- Multi-targeted to net8.0, net9.0, net10.0, and net11.0
 - C# 14 language features enabled
-- Nullable reference types enforced
+- Nullable reference types enforced; independent production audit found 63 nullable type declarations, 22 null-forgiving expressions, 2 `NotNull` flow contracts, and 0 nullable suppressions
 - Code style enforced in build (`<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>`)
 
 **✅ Status:** Build safety excellent.
@@ -452,31 +345,11 @@ Once .NET 11 RC appears, test against it to stay ahead:
 
 **✅ Status:** NuGet package is professional-grade.
 
-### Recommendations
-
-#### 9.3.1 Add Deterministic Build Flag
-In `MultiMap.csproj`:
-```xml
-<PropertyGroup>
-  <Deterministic>true</Deterministic>
-  <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
-</PropertyGroup>
-```
-
-**Effort:** Very Low | **Impact:** Low (reproducible builds)
-**Priority:** Low
-
-#### 9.3.2 Add PoliCheck / CredScan to CI
-If using GitHub Actions, add security scanning for secrets and sensitive patterns.
-
-**Effort:** Medium | **Impact:** High (security)
-**Priority:** Medium
-
 ---
 
-## 10. Notable Implementation Details
+## 11. Notable Implementation Details
 
-### 10.1 Smart Race Condition Fix (v3.0.2)
+### 11.1 Smart Race Condition Fix (v3.0.2)
 The `AddRange` race condition fix is excellent:
 - **Before:** Per-item `Add()` → multiple `TryGetValue` calls, one `CreateCollection` per item
 - **After:** Batching cursor approach → max one `TryGetValue` and one `CreateCollection` per **unique key**
@@ -485,7 +358,7 @@ This is a great example of targeted performance optimization.
 
 **✅ Status:** Exemplary refactoring.
 
-### 10.2 MultiMapAsync Reader-Writer Locking
+### 11.2 MultiMapAsync Reader-Writer Locking
 The custom semaphore-based reader-writer protocol is sophisticated:
 - First reader acquires `_writeLock` (blocking writers)
 - Last reader releases `_writeLock`
@@ -494,7 +367,7 @@ The custom semaphore-based reader-writer protocol is sophisticated:
 
 **✅ Status:** Production-quality concurrency pattern.
 
-### 10.3 Polyfills for .NET Version Differences
+### 11.3 Polyfills for .NET Version Differences
 The `HashSet<T>.AsReadOnly()` polyfill (available .NET 10+ only) is handled cleanly:
 ```csharp
 #if NET10_0_OR_GREATER
@@ -506,11 +379,11 @@ The `HashSet<T>.AsReadOnly()` polyfill (available .NET 10+ only) is handled clea
 
 **✅ Status:** Proper multi-targeting support.
 
----
+## 12. Potential Enhancements (Wishlist)
 
-## 11. Potential Enhancements (Wishlist)
+These items are recommendations, not implemented 4.0 features:
 
-### 11.1 Analyzer/Roslyn Integration (Future)
+### 12.1 Analyzer/Roslyn Integration (Future)
 Create a companion NuGet package with analyzers:
 ```csharp
 [CompilerError("MM001", "Choose MultiMapSet for unique values, MultiMapList for duplicates")]
@@ -520,15 +393,7 @@ public class ChooseImplementationAnalyzer : DiagnosticAnalyzer { }
 **Effort:** High | **Impact:** Medium (improves DX)
 **Priority:** Low (future enhancement)
 
-### 11.2 Source Generators for Performance
-For .NET 9+, consider source generators for:
-- Zero-allocation enumerators for `Values` property
-- Specialized `Span<T>` overloads for `GetAsync`
-
-**Effort:** High | **Impact:** Medium (marginal gains)
-**Priority:** Low (current perf already good)
-
-### 11.3 Queryable Adapter (LINQ-to-Multimap)
+### 12.2 Queryable Adapter (LINQ-to-Multimap)
 ```csharp
 var results = map.AsQueryable()
     .Where(x => x.Value.Count > 5)
@@ -539,7 +404,7 @@ var results = map.AsQueryable()
 **Effort:** Medium | **Impact:** Low (LINQ already works)
 **Priority:** Low
 
-### 11.4 Serialization Support
+### 12.3 Serialization Support
 Consider adding optional serialization support (if not already):
 ```csharp
 map.ToJson();  // via System.Text.Json
@@ -549,43 +414,32 @@ map.ToBinary();  // via MessagePack
 **Effort:** Medium | **Impact:** Medium (practical use case)
 **Priority:** Medium
 
----
+- Benchmark regression gates in CI
+- Deeper allocation profiling for future hot spots
+- Optional OpenTelemetry or EventSource observability
+- Future TFM policy changes
+- Future implementation-consolidation analysis
+- Additional API migration documentation if another breaking release is planned
 
-## 12. Summary of Recommendations
+## 13. Summary & Conclusion
 
-| # | Category | Recommendation | Effort | Impact | Priority |
-|---|----------|---|--------|--------|----------|
-| 1 | Docs | Add "Usage Patterns" guide | Low | Medium | Medium |
-| 2 | Docs | Add "Performance Tuning" guide | Low | Medium | Medium |
-| 3 | Docs | Clarify async reader-writer semantics with diagram | Low | High | Medium |
-| 4 | Testing | Add fault injection/chaos tests | Medium | High | Low |
-| 5 | Testing | Document coverage report generation | Low | Medium | Low |
-| 6 | Performance | Add allocation profiling to benchmarks | Low | Medium | Low |
-| 7 | Build | Add `Directory.Build.props` for DRY | Very Low | Low | Low |
-| 8 | Build | Expand `.editorconfig` with analyzer rules | Low | Low | Low |
-| 9 | Build | Add deterministic build flags | Very Low | Low | Low |
-| 10 | CI/CD | Add PoliCheck/CredScan security scanning | Medium | High | Medium |
-| 11 | Future | Plan .NET 11 RC testing | Very Low | High | Low |
-| 12 | Future | Create companion Roslyn analyzers package | High | Medium | Low |
+The repository is in a mature 4.0 state with complete interface and implementation inventory, a large passing test matrix, fresh coverage evidence, and benchmark execution coverage. Future changes should be measured and documented without overstating current results.
 
----
 
-## 13. Conclusion
-
-**MultiMap is a production-grade library** that demonstrates:
+**The reviewed MultiMap 4.0 repository** demonstrates:
 
 1. **Excellent architecture**: Clean interface hierarchy, proper SOLID principles, thoughtful concurrency models
-2. **Outstanding testing**: 9,780 matrix executions, 97.79% aggregate line coverage, stress tests, boundary condition handling
+2. **Outstanding testing**: 9,116 matrix executions, 97.00%-97.06% per-TFM line coverage, stress tests, and boundary-condition handling
 3. **Strong documentation**: Comprehensive README, release notes, benchmarks, migration guides
 4. **Performance-conscious design**: Optimization mindset evident in race condition fixes and batching strategies
 5. **Modern C# practices**: Nullable references, file-scoped namespaces, C# 14 features
 
-**No critical issues found.** The recommendations are all enhancements for:
+**No critical functional issue was identified by this repository review within its stated scope; an independent repository-scope security assessment was performed and found no exploitable vulnerabilities.** The recommendations are enhancements for:
 - **Improved user experience** (usage patterns, tuning guides)
 - **Enhanced maintainability** (DRY principles, analyzer configuration)
 - **Future proofing** (.NET 11 readiness, security scanning)
 
-**The library is ready for production use** and serves as a model for .NET library design.
+**The reviewed repository is consistent with a mature 4.0 implementation; production-readiness still requires deployment-specific security, compatibility, and operational validation.**
 
 ---
 
@@ -602,11 +456,9 @@ dotnet run --project BenchmarkSuite -c Release
 dotnet pack MultiMap -c Release -o ./nupkg
 
 # Verify package
-dotnet nuget push ./nupkg/MultiMap.3.0.2.nupkg
+dotnet nuget push ./nupkg/MultiMap.4.0.0.nupkg
 ```
 
 ---
 
-**Review Date:** 2026-01-XX
-**Reviewer:** GitHub Copilot Code Review
-**Solution:** C:\Users\tigra\source\repos\TigoS\MultiMap\
+**Last Updated:** 2026-12-12

@@ -6,11 +6,16 @@ Security fixes are provided for the latest supported release line. We evaluate o
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 3.3.x   | :white_check_mark: |
-| 3.2.x   | :x:                |
-| 3.1.x   | :x:                |
-| 3.0.x   | :x:                |
-| < 3.0   | :x:                |
+| 4.0.x   | :white_check_mark: |
+| < 4.0   | :x:                |
+
+## Latest Assessment Status
+
+An independent repository security/vulnerability assessment was completed on **2026-12-11** for the current 4.0 codebase and documentation scope.
+
+- **Result:** No exploitable vulnerabilities were confirmed in repository code or package metadata during this assessment.
+- **Scope notes:** This does **not** certify deployment/runtime environments, third-party infrastructure, or future commits.
+- **Non-security findings:** Reliability/documentation issues are tracked in release/review documents separately from vulnerability handling.
 
 ## Reporting a Vulnerability
 
@@ -30,6 +35,8 @@ Include as much of the following as possible:
 - Whether the report contains information that should remain confidential
 
 You can expect an initial acknowledgment within 5 business days. The maintainer will investigate the report, request additional information when needed, and keep the reporter informed as the investigation progresses.
+
+When applicable, confirmed fixes should be reflected in `Docs/ReleaseNotes.md` and, for current-state summaries, in `Review/*.md`.
 
 A report may be accepted and scheduled for a private fix and coordinated disclosure, or declined if it is not reproducible, is outside scope, or is determined not to be a vulnerability. When possible, the maintainer will explain the decision and provide remediation or upgrade guidance.
 

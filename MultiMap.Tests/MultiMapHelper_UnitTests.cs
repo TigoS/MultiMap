@@ -4876,10 +4876,7 @@ public class MultiMapHelperWithMultiMapLockEdgeCaseTests
 
 // ──────────────────────────────────────────────────────────────────────────────
 // MultiMapHelper – IMultiMap<> overloads (IsSubsetOf / IsSupersetOf / Overlaps
-// / SetEquals) that are covered by a different dispatch path from the already
-// tested ISimpleMultiMap<> overloads.
-// Lines 183-317 of MultiMapHelper.cs use IMultiMap; covered here with
-// ConcurrentMultiMap which implements IMultiMap but NOT ISimpleMultiMap.
+// / SetEquals) exercised through ConcurrentMultiMap dispatch.
 // ──────────────────────────────────────────────────────────────────────────────
 
 [TestFixture]

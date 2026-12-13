@@ -1541,11 +1541,6 @@ public class MultiMapList_ConstructorAndHashTests
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// SimpleMultiMap – remaining constructor overloads
-// ──────────────────────────────────────────────────────────────────────────────
-
-
-// ──────────────────────────────────────────────────────────────────────────────
 // MultiMapList – uncovered constructor/protected paths (lines 63-70)
 // The base-class slow-path Add/AddRange for non-NET6 are exercised indirectly
 // through the .NET 8 target via the base-class fallback. To cover the exact

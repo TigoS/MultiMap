@@ -2178,35 +2178,35 @@ public class ConcurrentMultiMap_ConstructorAndBranchTests
         Assert.That(map.ContainsKey("KEY"), Is.True);
     }
 
-    // ── Equals(IReadOnlySimpleMultiMap) dispatch ──────────────────────────────
+    // ── Equals(IReadOnlyMultiMap) dispatch ──────────────────────────────
 
     [Test]
-    public void Equals_IReadOnlySimpleMultiMap_SameContent_ReturnsTrue()
+    public void Equals_IReadOnlyMultiMap_SameContent_ReturnsTrue()
     {
         var a = new ConcurrentMultiMap<string, int>();
         var b = new ConcurrentMultiMap<string, int>();
         a.Add("x", 1); a.Add("x", 2);
         b.Add("x", 1); b.Add("x", 2);
 
-        Assert.That(a.Equals((IReadOnlySimpleMultiMap<string, int>)b), Is.True);
+        Assert.That(a.Equals((IReadOnlyMultiMap<string, int>)b), Is.True);
     }
 
     [Test]
-    public void Equals_IReadOnlySimpleMultiMap_DifferentContent_ReturnsFalse()
+    public void Equals_IReadOnlyMultiMap_DifferentContent_ReturnsFalse()
     {
         var a = new ConcurrentMultiMap<string, int>();
         var b = new ConcurrentMultiMap<string, int>();
         a.Add("x", 1);
         b.Add("x", 2);
 
-        Assert.That(a.Equals((IReadOnlySimpleMultiMap<string, int>)b), Is.False);
+        Assert.That(a.Equals((IReadOnlyMultiMap<string, int>)b), Is.False);
     }
 
     [Test]
-    public void Equals_IReadOnlySimpleMultiMap_Null_ReturnsFalse()
+    public void Equals_IReadOnlyMultiMap_Null_ReturnsFalse()
     {
         var a = new ConcurrentMultiMap<string, int>();
-        Assert.That(a.Equals((IReadOnlySimpleMultiMap<string, int>?)null), Is.False);
+        Assert.That(a.Equals((IReadOnlyMultiMap<string, int>?)null), Is.False);
     }
 
     [Test]
