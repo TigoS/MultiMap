@@ -1,6 +1,31 @@
 # MultiMap Solution: Code Improvements and Implementation Guide
 
-> **State Sync: 2026-12-12** — The repository package is **4.0.0**; Nullable-safety evidence is included. Items marked complete describe implemented 4.0/current repository state. Items marked future are recommendations only.
+> **State Sync: 2026-12-27** — The repository package is **4.0.0**. The test matrix contains 2,279 tests per framework on net11.0, net10.0, net9.0, and net8.0 (9,116 executions total). MultiMap is dual-licensed under MIT OR Apache-2.0; downstream users may select either [LICENSE-MIT.md](../LICENSE-MIT.md) or [LICENSE-APACHE.md](../LICENSE-APACHE.md).
+
+## 2026-12-16 High-Priority Items
+
+1. **P1 — Align telemetry version metadata.** `MultiMapDiagnostics.ActivitySource` still reports version `3.4.0` while the package is `4.0.0`.
+2. **P1 — Define synchronized-map disposal guarantees.** Decide whether disposal quiesces in-flight operations or requires callers to quiesce externally, then document and test the chosen contract.
+3. **P1 — Prevent API drift.** Add public API baselining and a stale-removed-symbol check to CI.
+4. **P2 — Consolidate async set-operation snapshots.** Extract the repeated key/value snapshot pattern only when it improves testable maintainability without changing semantics or speed.
+
+For detailed evidence and acceptance criteria, use `FINDINGS.md`, `TEST_VALIDATION_PLAN.md`, `RELIABILITY_AND_API.md`, and `API_EXTENSION_ROADMAP.md`.
+
+## API Extension Priorities
+
+The highest-value public API additions are:
+
+1. **P1 — Set-algebra contract:** standardize query and mutation set operations across read-only interfaces and extensions, with explicit atomicity and cancellation semantics.
+2. **P1 — Bulk lookup:** add snapshot-based multi-key lookup and all/any membership operations without exposing mutable backing collections.
+3. **P1 — Clone/snapshot:** provide detached copy APIs and explicitly document whether synchronous enumeration is live or snapshot-based.
+4. **P1 — Async factories:** add cancellation-aware `Func` overloads for `GetOrAddAsync` alongside existing `Lazy<TValue>` overloads.
+5. **P1 — Try-family and batch-result parity:** clarify success, duplicate, skipped, and removed outcomes through additive overloads rather than changing existing count contracts.
+6. **P2 — Conversion/LINQ support:** add `ToMultiMap`, `ToMultiMapSet`, `ToMultiMapList`, `ToSortedMultiMap`, and `IAsyncEnumerable` ingestion overloads.
+7. **P2 — Capability interfaces:** use optional interfaces for comparer metadata, capacity management, atomic updates, or read-only views instead of widening the four existing interfaces immediately.
+
+Interface widening is source/binary risk for third-party implementers. The first implementation phase should prefer extension methods, default interface implementations that are expressible through existing members, and new capability interfaces. True required interface additions should wait for a public API baseline and a major/minor compatibility decision.
+
+See `API_EXTENSION_ROADMAP.md` for candidate signatures, semantics, compatibility classifications, phases, and acceptance criteria.
 
 ## 1. API and Implementation State
 
@@ -145,4 +170,4 @@ OpenTelemetry `Activity` or EventSource support are optional proposals. They are
 - Run only the validation selected for a real code change; this review task itself requires no build or test execution.
 - Update metrics in every relevant review document whenever a release or test run changes repository evidence.
 
-**Last Updated:** 2026-12-12
+**Last Updated:** 2026-12-27

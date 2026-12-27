@@ -119,3 +119,5 @@ For accessibility barriers, follow [`ACCESSIBILITY.md`](ACCESSIBILITY.md).
 
 ## License
 
+Contributions to this project are accepted under the same dual-license model: MIT or Apache-2.0. By contributing, you agree that your contribution may be distributed under either license, subject to the applicable license terms in [LICENSE-MIT.md](LICENSE-MIT.md) and [LICENSE-APACHE.md](LICENSE-APACHE.md).
+

@@ -1,6 +1,6 @@
 # MultiMap Solution Review & Recommendations
 
-> **State Sync: 2026-12-12** — Package **4.0.0**; static-analysis, Nullable-safety, and duplication audits included. This review describes implemented state and future recommendations separately.
+> **State Sync: 2026-12-27** — Package **4.0.0**; static-analysis, Nullable-safety, and duplication audits included. This review describes implemented state and future recommendations separately.
 
 ## Executive Summary
 
@@ -338,7 +338,7 @@ All methods document their exceptions:
 **✅ Status:** Build safety excellent.
 
 #### 9.2 NuGet Package Config
-- Proper package metadata (Author, Description, Tags, License)
+- Proper package metadata (Author, Description, Tags, License); package license expression: `MIT OR Apache-2.0`
 - Icon and documentation files included
 - Release notes linked
 - Package includes XML docs
@@ -461,4 +461,4 @@ dotnet nuget push ./nupkg/MultiMap.4.0.0.nupkg
 
 ---
 
-**Last Updated:** 2026-12-12
+**Last Updated:** 2026-12-27

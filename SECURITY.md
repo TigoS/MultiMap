@@ -40,4 +40,4 @@ When applicable, confirmed fixes should be reflected in `Docs/ReleaseNotes.md` a
 
 A report may be accepted and scheduled for a private fix and coordinated disclosure, or declined if it is not reproducible, is outside scope, or is determined not to be a vulnerability. When possible, the maintainer will explain the decision and provide remediation or upgrade guidance.
 
-Please give the maintainer a reasonable opportunity to develop and release a fix before public disclosure. MultiMap is licensed under the MIT License and is provided without a guarantee of a security-response service level.
+Please give the maintainer a reasonable opportunity to develop and release a fix before public disclosure. MultiMap is dual-licensed under the MIT License or Apache License 2.0 and is provided without a guarantee of a security-response service level. You may select either [LICENSE-MIT.md](LICENSE-MIT.md) or [LICENSE-APACHE.md](LICENSE-APACHE.md).
