@@ -1,6 +1,22 @@
 # MultiMap Solution: Code Improvements and Implementation Guide
 
-> **State Sync: 2026-12-12** — The repository package is **4.0.0**; Nullable-safety evidence is included. Items marked complete describe implemented 4.0/current repository state. Items marked future are recommendations only.
+> **State Sync: 2026-12-27** — The repository package is **4.0.0**. A fresh CLI validation passed 2,296 tests on each of net11.0, net10.0, net9.0, and net8.0 (9,184 executions total). Historical coverage/benchmark evidence remains to be refreshed in the next coverage run.
+
+## API Extension Priorities
+
+The highest-value public API additions are:
+
+1. **P1 — Set-algebra contract:** standardize query and mutation set operations across read-only interfaces and extensions, with explicit atomicity and cancellation semantics.
+2. **P1 — Bulk lookup:** add snapshot-based multi-key lookup and all/any membership operations without exposing mutable backing collections.
+3. **P1 — Clone/snapshot:** provide detached copy APIs and explicitly document whether synchronous enumeration is live or snapshot-based.
+4. **P1 — Async factories:** add cancellation-aware `Func` overloads for `GetOrAddAsync` alongside existing `Lazy<TValue>` overloads.
+5. **P1 — Try-family and batch-result parity:** clarify success, duplicate, skipped, and removed outcomes through additive overloads rather than changing existing count contracts.
+6. **P2 — Conversion/LINQ support:** add `ToMultiMap`, `ToMultiMapSet`, `ToMultiMapList`, `ToSortedMultiMap`, and `IAsyncEnumerable` ingestion overloads.
+7. **P2 — Capability interfaces:** use optional interfaces for comparer metadata, capacity management, atomic updates, or read-only views instead of widening the four existing interfaces immediately.
+
+Interface widening is source/binary risk for third-party implementers. The first implementation phase should prefer extension methods, default interface implementations that are expressible through existing members, and new capability interfaces. True required interface additions should wait for a public API baseline and a major/minor compatibility decision.
+
+See `API_EXTENSION_ROADMAP.md` for candidate signatures, semantics, compatibility classifications, phases, and acceptance criteria.
 
 ## 1. API and Implementation State
 
@@ -40,8 +56,8 @@
 
 ### Completed
 
-- 2,279 tests execute for each TFM.
-- The four-TFM matrix has 9,116 executions with zero failures and zero skips.
+- 2,296 tests execute for each TFM in the fresh 2026-12-16 CLI run.
+- The four-TFM matrix has 9,184 executions with zero failures and zero skips.
 - Fresh Coverlet results:
   - Line: 97.00%-97.06% (3528-3530/3637)
   - Branch: 93.45%-93.54% (1056-1057/1130)
@@ -145,4 +161,4 @@ OpenTelemetry `Activity` or EventSource support are optional proposals. They are
 - Run only the validation selected for a real code change; this review task itself requires no build or test execution.
 - Update metrics in every relevant review document whenever a release or test run changes repository evidence.
 
-**Last Updated:** 2026-12-12
+**Last Updated:** 2026-12-27
