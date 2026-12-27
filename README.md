@@ -488,8 +488,8 @@ See [📄 Release Notes](https://github.com/TigoS/MultiMap/blob/master/Docs/Rele
 
 This project is dual-licensed so downstream users can choose the license that best fits their compliance requirements:
 
-- [MIT License](LICENSE-MIT.md)
-- [Apache License 2.0](LICENSE-APACHE.md)
+- [MIT License](LICENSE-MIT)
+- [Apache License 2.0](LICENSE-APACHE)
 
 You may use, modify, and distribute MultiMap under either the MIT License or the Apache License 2.0. The NuGet package declares `MIT OR Apache-2.0` in `PackageLicenseExpression`.
 
