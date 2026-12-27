@@ -1,6 +1,6 @@
 # MultiMap Solution: Code Improvements and Implementation Guide
 
-> **State Sync: 2026-12-27** — The repository package is **4.0.0**. A fresh CLI validation passed 2,296 tests on each of net11.0, net10.0, net9.0, and net8.0 (9,184 executions total). Historical coverage/benchmark evidence remains to be refreshed in the next coverage run. MultiMap is dual-licensed under MIT OR Apache-2.0; downstream users may select either [LICENSE-MIT.md](../LICENSE-MIT.md) or [LICENSE-APACHE.md](../LICENSE-APACHE.md).
+> **State Sync: 2026-12-27** — The repository package is **4.0.0**. The test matrix contains 2,279 tests per framework on net11.0, net10.0, net9.0, and net8.0 (9,116 executions total). MultiMap is dual-licensed under MIT OR Apache-2.0; downstream users may select either [LICENSE-MIT.md](../LICENSE-MIT.md) or [LICENSE-APACHE.md](../LICENSE-APACHE.md).
 
 ## 2026-12-16 High-Priority Items
 

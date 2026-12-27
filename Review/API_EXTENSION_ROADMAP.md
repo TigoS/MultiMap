@@ -132,12 +132,12 @@ Do not add these until a compatibility and semantics review is complete:
 
 ## Interface implementation compatibility
 
-Adding members to existing interfaces is source/binary incompatible for external implementers. Prefer:
+Adding abstract members to existing interfaces is source/binary incompatible for external implementers. On the supported .NET runtimes, carefully designed default interface implementations can preserve compatibility by supplying behavior through existing members, but they still require runtime and implementation testing. Prefer:
 
 1. extension methods that work through existing read-only/mutable interfaces;
-2. default interface implementations only when behavior can be expressed entirely through existing members;
+2. default interface implementations only when behavior can be expressed entirely through existing members and compatibility is validated for all target frameworks;
 3. a new capability interface for optional advanced behavior;
-4. a major or minor release with an explicit public API baseline for true required members.
+4. a major or minor release with an explicit public API baseline for true required abstract members.
 
 ## Implementation sequence
 
