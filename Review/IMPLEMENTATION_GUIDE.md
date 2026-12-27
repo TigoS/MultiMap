@@ -1,6 +1,15 @@
 # MultiMap Solution: Code Improvements and Implementation Guide
 
-> **State Sync: 2026-12-27** — The repository package is **4.0.0**. A fresh CLI validation passed 2,296 tests on each of net11.0, net10.0, net9.0, and net8.0 (9,184 executions total). Historical coverage/benchmark evidence remains to be refreshed in the next coverage run.
+> **State Sync: 2026-12-16** — The repository package is **4.0.0**. A fresh CLI validation passed 2,296 tests on each of net11.0, net10.0, net9.0, and net8.0 (9,184 executions total). Historical coverage/benchmark evidence remains to be refreshed in the next coverage run.
+
+## 2026-12-16 High-Priority Items
+
+1. **P1 — Align telemetry version metadata.** `MultiMapDiagnostics.ActivitySource` still reports version `3.4.0` while the package is `4.0.0`.
+2. **P1 — Define synchronized-map disposal guarantees.** Decide whether disposal quiesces in-flight operations or requires callers to quiesce externally, then document and test the chosen contract.
+3. **P1 — Prevent API drift.** Add public API baselining and a stale-removed-symbol check to CI.
+4. **P2 — Consolidate async set-operation snapshots.** Extract the repeated key/value snapshot pattern only when it improves testable maintainability without changing semantics or speed.
+
+For detailed evidence and acceptance criteria, use `FINDINGS.md`, `TEST_VALIDATION_PLAN.md`, `RELIABILITY_AND_API.md`, and `API_EXTENSION_ROADMAP.md`.
 
 ## API Extension Priorities
 
@@ -56,8 +65,8 @@ See `API_EXTENSION_ROADMAP.md` for candidate signatures, semantics, compatibilit
 
 ### Completed
 
-- 2,296 tests execute for each TFM in the fresh 2026-12-16 CLI run.
-- The four-TFM matrix has 9,184 executions with zero failures and zero skips.
+- 2,279 tests execute for each TFM.
+- The four-TFM matrix has 9,116 executions with zero failures and zero skips.
 - Fresh Coverlet results:
   - Line: 97.00%-97.06% (3528-3530/3637)
   - Branch: 93.45%-93.54% (1056-1057/1130)
@@ -161,4 +170,4 @@ OpenTelemetry `Activity` or EventSource support are optional proposals. They are
 - Run only the validation selected for a real code change; this review task itself requires no build or test execution.
 - Update metrics in every relevant review document whenever a release or test run changes repository evidence.
 
-**Last Updated:** 2026-12-27
+**Last Updated:** 2026-12-16
