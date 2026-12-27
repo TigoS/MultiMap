@@ -29,6 +29,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 ## Table of Contents
 
 - [Release Notes](#release-notes)
+  - [4.0.1](#401)
   - [4.0.0](#400)
   - [3.3.0](#330)
   - [3.2.0](#320)
@@ -54,6 +55,13 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
   - [1.0.0](#100)
 
 ## Release Notes
+
+### 4.0.1
+
+**Licensing**
+
+- MultiMap is now dual-licensed under MIT OR Apache-2.0. Downstream users may select either [LICENSE-MIT.md](../LICENSE-MIT.md) or [LICENSE-APACHE.md](../LICENSE-APACHE.md).
+
 
 ### 4.0.0
 
