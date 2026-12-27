@@ -3,6 +3,7 @@
 > **State Sync: 2026-12-27** — Package **4.0.0**. Fresh CLI validation passed 2,296 tests on each target framework (9,184 matrix executions); coverage and benchmark artifacts retain their earlier dated evidence.
 
 **Solution:** MultiMap (`net11.0`, `net10.0`, `net9.0`, `net8.0`)  
+**Licensing:** MultiMap is dual-licensed under MIT OR Apache-2.0; downstream users may select either [LICENSE-MIT.md](../LICENSE-MIT.md) or [LICENSE-APACHE.md](../LICENSE-APACHE.md).
 **Status:** Mature 4.0 repository review; production suitability remains deployment-specific
 
 ## Document Map
