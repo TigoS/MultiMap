@@ -25,13 +25,13 @@
     <Copyright>© 2026 TigoS</Copyright>
     <PackageReleaseNotes>4.1.0
 
-- Set algebra: Added sync and async read-only operand overloads for subset, superset, overlap, set equality, union, intersection, except-with, and symmetric-except-with operations
-- API: Preserved the existing extension-method contract for binary/source compatibility and added read-only interface overload coverage
+- Set algebra: Added sync and async read-only interface overloads for subset, superset, overlap, and set-equality queries
+- API: Preserved the existing extension-method contract and mutating operations with read-only operands for binary/source compatibility
 - Validation: 2285 tests pass per TFM (9140 matrix executions) with 97.46% line, 93.10% branch, and 90.37% method coverage
 - Benchmarks: Added 16 interface-dispatched set-algebra benchmarks
 - Licensing: Dual-licensed under MIT OR Apache-2.0; downstream users may select either license
 
-See the full Release Notes history: https://github.com/TigoS/MultiMap/blob/master/Docs/ReleaseNotes.md</PackageReleaseNotes>
+        See the full Release Notes history: https://github.com/TigoS/MultiMap/blob/master/Docs/ReleaseNotes.md</PackageReleaseNotes>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
   </PropertyGroup>
 

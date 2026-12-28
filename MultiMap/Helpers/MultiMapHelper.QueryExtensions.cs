@@ -62,12 +62,7 @@ public static partial class MultiMapHelper
         ArgumentNullException.ThrowIfNull(target, nameof(target));
         ArgumentNullException.ThrowIfNull(other, nameof(other));
 
-        if (ReferenceEquals(target, other))
-        {
-            return true;
-        }
-
-        return target.Count == other.Count && target.KeyCount == other.KeyCount && target.IsSubsetOf(other);
+        return target.IsSubsetOf(other) && other.IsSubsetOf(target);
     }
 
     // ── IReadOnlyMultiMapAsync<TKey, TValue> query operations ───────────────
