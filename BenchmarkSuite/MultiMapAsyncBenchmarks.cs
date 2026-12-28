@@ -1,6 +1,8 @@
 using BenchmarkDotNet.Attributes;
 using Microsoft.VSDiagnostics;
 using MultiMap.Entities;
+using MultiMap.Helpers;
+using MultiMap.Interfaces;
 
 namespace BenchmarkSuite;
 
@@ -479,6 +481,150 @@ public class MultiMapAsyncBenchmarks
         target.DisposeAsync().GetAwaiter().GetResult();
         other.DisposeAsync().GetAwaiter().GetResult();
         return result;
+    }
+
+    [Benchmark]
+    public async Task MultiMapAsyncInterface_Union()
+    {
+        await using IMultiMapAsync<string, int> target = new MultiMapAsync<string, int>();
+        await using IReadOnlyMultiMapAsync<string, int> other = new MultiMapAsync<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                await target.AddAsync($"{Consts.KeyPrefix}{k}", v);
+                await ((IMultiMapAsync<string, int>)other).AddAsync($"{Consts.KeyPrefix}{k + Consts.KeyOffset}", v + Consts.ValueOffset);
+            }
+        }
+
+        await target.UnionAsync(other);
+    }
+
+    [Benchmark]
+    public async Task MultiMapAsyncInterface_Intersect()
+    {
+        await using IMultiMapAsync<string, int> target = new MultiMapAsync<string, int>();
+        await using IReadOnlyMultiMapAsync<string, int> other = new MultiMapAsync<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                await target.AddAsync($"{Consts.KeyPrefix}{k}", v);
+                await ((IMultiMapAsync<string, int>)other).AddAsync($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        await target.IntersectAsync(other);
+    }
+
+    [Benchmark]
+    public async Task MultiMapAsyncInterface_ExceptWith()
+    {
+        await using IMultiMapAsync<string, int> target = new MultiMapAsync<string, int>();
+        await using IReadOnlyMultiMapAsync<string, int> other = new MultiMapAsync<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                await target.AddAsync($"{Consts.KeyPrefix}{k}", v);
+                await ((IMultiMapAsync<string, int>)other).AddAsync($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        await target.ExceptWithAsync(other);
+    }
+
+    [Benchmark]
+    public async Task MultiMapAsyncInterface_SymmetricExceptWith()
+    {
+        await using IMultiMapAsync<string, int> target = new MultiMapAsync<string, int>();
+        await using IReadOnlyMultiMapAsync<string, int> other = new MultiMapAsync<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                await target.AddAsync($"{Consts.KeyPrefix}{k}", v);
+                await ((IMultiMapAsync<string, int>)other).AddAsync($"{Consts.KeyPrefix}{k + Consts.KeyOffset}", v + Consts.ValueOffset);
+            }
+        }
+
+        await target.SymmetricExceptWithAsync(other);
+    }
+
+    [Benchmark]
+    public async Task<bool> MultiMapAsyncInterface_IsSubsetOf()
+    {
+        await using IReadOnlyMultiMapAsync<string, int> target = new MultiMapAsync<string, int>();
+        await using IReadOnlyMultiMapAsync<string, int> other = new MultiMapAsync<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                await ((IMultiMapAsync<string, int>)target).AddAsync($"{Consts.KeyPrefix}{k}", v);
+                await ((IMultiMapAsync<string, int>)other).AddAsync($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        return await target.IsSubsetOfAsync(other);
+    }
+
+    [Benchmark]
+    public async Task<bool> MultiMapAsyncInterface_IsSupersetOf()
+    {
+        await using IReadOnlyMultiMapAsync<string, int> target = new MultiMapAsync<string, int>();
+        await using IReadOnlyMultiMapAsync<string, int> other = new MultiMapAsync<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                await ((IMultiMapAsync<string, int>)target).AddAsync($"{Consts.KeyPrefix}{k}", v);
+                await ((IMultiMapAsync<string, int>)other).AddAsync($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        return await target.IsSupersetOfAsync(other);
+    }
+
+    [Benchmark]
+    public async Task<bool> MultiMapAsyncInterface_Overlaps()
+    {
+        await using IReadOnlyMultiMapAsync<string, int> target = new MultiMapAsync<string, int>();
+        await using IReadOnlyMultiMapAsync<string, int> other = new MultiMapAsync<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                await ((IMultiMapAsync<string, int>)target).AddAsync($"{Consts.KeyPrefix}{k}", v);
+                await ((IMultiMapAsync<string, int>)other).AddAsync($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        return await target.OverlapsAsync(other);
+    }
+
+    [Benchmark]
+    public async Task<bool> MultiMapAsyncInterface_SetEquals()
+    {
+        await using IReadOnlyMultiMapAsync<string, int> target = new MultiMapAsync<string, int>();
+        await using IReadOnlyMultiMapAsync<string, int> other = new MultiMapAsync<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                await ((IMultiMapAsync<string, int>)target).AddAsync($"{Consts.KeyPrefix}{k}", v);
+                await ((IMultiMapAsync<string, int>)other).AddAsync($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        return await target.SetEqualsAsync(other);
     }
 
     [Benchmark]

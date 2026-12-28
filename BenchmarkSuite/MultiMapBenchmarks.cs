@@ -2,6 +2,7 @@ using BenchmarkDotNet.Attributes;
 using Microsoft.VSDiagnostics;
 using MultiMap.Entities;
 using MultiMap.Helpers;
+using MultiMap.Interfaces;
 
 namespace BenchmarkSuite;
 
@@ -868,6 +869,150 @@ public class MultiMapBenchmarks
         }
 
         target.ExceptWith(other);
+    }
+
+    [Benchmark]
+    public void MultiMapInterface_Union()
+    {
+        IMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                target.Add($"{Consts.KeyPrefix}{k}", v);
+                ((IMultiMap<string, int>)other).Add($"{Consts.KeyPrefix}{k + Consts.KeyOffset}", v + Consts.ValueOffset);
+            }
+        }
+
+        target.Union(other);
+    }
+
+    [Benchmark]
+    public void MultiMapInterface_Intersect()
+    {
+        IMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                target.Add($"{Consts.KeyPrefix}{k}", v);
+                ((IMultiMap<string, int>)other).Add($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        target.Intersect(other);
+    }
+
+    [Benchmark]
+    public void MultiMapInterface_ExceptWith()
+    {
+        IMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                target.Add($"{Consts.KeyPrefix}{k}", v);
+                ((IMultiMap<string, int>)other).Add($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        target.ExceptWith(other);
+    }
+
+    [Benchmark]
+    public void MultiMapInterface_SymmetricExceptWith()
+    {
+        IMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                target.Add($"{Consts.KeyPrefix}{k}", v);
+                ((IMultiMap<string, int>)other).Add($"{Consts.KeyPrefix}{k + Consts.KeyOffset}", v + Consts.ValueOffset);
+            }
+        }
+
+        target.SymmetricExceptWith(other);
+    }
+
+    [Benchmark]
+    public bool MultiMapInterface_IsSubsetOf()
+    {
+        IReadOnlyMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                ((IMultiMap<string, int>)target).Add($"{Consts.KeyPrefix}{k}", v);
+                ((IMultiMap<string, int>)other).Add($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        return target.IsSubsetOf(other);
+    }
+
+    [Benchmark]
+    public bool MultiMapInterface_IsSupersetOf()
+    {
+        IReadOnlyMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                ((IMultiMap<string, int>)target).Add($"{Consts.KeyPrefix}{k}", v);
+                ((IMultiMap<string, int>)other).Add($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        return target.IsSupersetOf(other);
+    }
+
+    [Benchmark]
+    public bool MultiMapInterface_Overlaps()
+    {
+        IReadOnlyMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                ((IMultiMap<string, int>)target).Add($"{Consts.KeyPrefix}{k}", v);
+                ((IMultiMap<string, int>)other).Add($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        return target.Overlaps(other);
+    }
+
+    [Benchmark]
+    public bool MultiMapInterface_SetEquals()
+    {
+        IReadOnlyMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+
+        for (int k = 0; k < Consts.SetOpKeyCount; k++)
+        {
+            for (int v = 0; v < Consts.SetOpValuesPerKey; v++)
+            {
+                ((IMultiMap<string, int>)target).Add($"{Consts.KeyPrefix}{k}", v);
+                ((IMultiMap<string, int>)other).Add($"{Consts.KeyPrefix}{k}", v);
+            }
+        }
+
+        return target.SetEquals(other);
     }
 
     [Benchmark]

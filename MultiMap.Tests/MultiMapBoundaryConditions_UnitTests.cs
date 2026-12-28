@@ -3083,6 +3083,116 @@ public class MultiMapAsync_FastPathBranchTests
     }
 }
 
+[TestFixture]
+public class SetAlgebraInterfaceContractTests
+{
+    [Test]
+    public void SyncReadOnlyQueries_ThroughInterface_TypedOperands()
+    {
+        IReadOnlyMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+
+        ((IMultiMap<string, int>)target).Add("a", 1);
+        ((IMultiMap<string, int>)target).Add("b", 2);
+        ((IMultiMap<string, int>)other).Add("a", 1);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(target.IsSubsetOf(other), Is.False);
+            Assert.That(other.IsSubsetOf(target), Is.True);
+            Assert.That(target.IsSupersetOf(other), Is.True);
+            Assert.That(target.Overlaps(other), Is.True);
+            Assert.That(target.SetEquals(other), Is.False);
+            Assert.Throws<ArgumentNullException>(() => target.IsSubsetOf(null!));
+        });
+    }
+
+    [Test]
+    public void SyncMutations_ThroughInterface_AffectReadOnlyOperand()
+    {
+        IMultiMap<string, int> target = new MultiMapSet<string, int>();
+        IReadOnlyMultiMap<string, int> other = new MultiMapSet<string, int>();
+        target.Add("a", 1);
+        ((IMultiMap<string, int>)other).Add("b", 2);
+
+        target.Union(other);
+        Assert.That(target.Contains("a", 1), Is.True);
+        Assert.That(target.Contains("b", 2), Is.True);
+
+        target.Intersect(other);
+        Assert.That(target.Contains("b", 2), Is.True);
+
+        target.ExceptWith(other);
+        Assert.That(target.Count, Is.EqualTo(0));
+
+        target.Add("a", 1);
+        target.SymmetricExceptWith(other);
+        Assert.That(target.Contains("a", 1), Is.True);
+        Assert.That(target.Contains("b", 2), Is.True);
+    }
+
+    [Test]
+    public void SyncSetEquals_NullOperand_ThrowsArgumentNullException()
+    {
+        IReadOnlyMultiMap<string, int> target = new MultiMapSet<string, int>();
+        Assert.Throws<ArgumentNullException>(() => target.SetEquals(null!));
+    }
+
+    [Test]
+    public async Task AsyncReadOnlyQueries_ThroughInterface_TypedOperands()
+    {
+        await using var targetMap = new MultiMapAsync<string, int>();
+        await using var otherMap = new MultiMapAsync<string, int>();
+        await targetMap.AddAsync("a", 1);
+        await targetMap.AddAsync("b", 2);
+        await otherMap.AddAsync("a", 1);
+
+        IReadOnlyMultiMapAsync<string, int> target = targetMap;
+        IReadOnlyMultiMapAsync<string, int> other = otherMap;
+
+        Assert.That(await target.IsSubsetOfAsync(other), Is.False);
+        Assert.That(await other.IsSubsetOfAsync(target), Is.True);
+        Assert.That(await target.IsSupersetOfAsync(other), Is.True);
+        Assert.That(await target.OverlapsAsync(other), Is.True);
+        Assert.That(await target.SetEqualsAsync(other), Is.False);
+    }
+
+    [Test]
+    public async Task AsyncReadOnlyQueries_NullOperand_ThrowsArgumentNullException()
+    {
+        await using var targetMap = new MultiMapAsync<string, int>();
+        IReadOnlyMultiMapAsync<string, int> target = targetMap;
+
+        await Assert.ThrowsAsync<ArgumentNullException>(async () => await target.IsSubsetOfAsync(null!));
+    }
+
+    [Test]
+    public async Task AsyncMutations_ThroughInterface_UseReadOnlyOperand()
+    {
+        await using var targetMap = new MultiMapAsync<string, int>();
+        await using var otherMap = new MultiMapAsync<string, int>();
+        await targetMap.AddAsync("a", 1);
+        await otherMap.AddAsync("b", 2);
+
+        IMultiMapAsync<string, int> target = targetMap;
+        IReadOnlyMultiMapAsync<string, int> other = otherMap;
+
+        await target.UnionAsync(other);
+        Assert.That(await target.ContainsAsync("b", 2), Is.True);
+
+        await target.IntersectAsync(other);
+        Assert.That(await target.ContainsAsync("b", 2), Is.True);
+
+        await target.ExceptWithAsync(other);
+        Assert.That(await target.GetCountAsync(), Is.EqualTo(0));
+
+        await target.AddAsync("a", 1);
+        await target.SymmetricExceptWithAsync(other);
+        Assert.That(await target.ContainsAsync("a", 1), Is.True);
+        Assert.That(await target.ContainsAsync("b", 2), Is.True);
+    }
+}
+
 // ──────────────────────────────────────────────────────────────────────────────
 // NonEquatable types — constraint-relaxation smoke tests
 //
