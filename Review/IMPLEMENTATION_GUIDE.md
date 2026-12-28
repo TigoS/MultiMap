@@ -1,6 +1,6 @@
 # MultiMap Solution: Code Improvements and Implementation Guide
 
-> **State Sync: 2026-12-27** — The repository package is **4.0.0**. The test matrix contains 2,279 tests per framework on net11.0, net10.0, net9.0, and net8.0 (9,116 executions total). MultiMap is dual-licensed under MIT OR Apache-2.0; downstream users may select either [LICENSE-MIT.md](../LICENSE-MIT.md) or [LICENSE-APACHE.md](../LICENSE-APACHE.md).
+> **State Sync: 2026-12-27** — The repository package is **4.1.0**. The test matrix contains 2,285 tests per framework on net11.0, net10.0, net9.0, and net8.0 (9,140 executions total). MultiMap is dual-licensed under MIT OR Apache-2.0; downstream users may select either [LICENSE-MIT](../LICENSE-MIT) or [LICENSE-APACHE](../LICENSE-APACHE).
 
 ## 2026-12-16 High-Priority Items
 
@@ -65,12 +65,12 @@ See `API_EXTENSION_ROADMAP.md` for candidate signatures, semantics, compatibilit
 
 ### Completed
 
-- 2,279 tests execute for each TFM.
-- The four-TFM matrix has 9,116 executions with zero failures and zero skips.
+- 2,285 tests execute for each TFM.
+- The four-TFM matrix has 9,140 executions with zero failures and zero skips.
 - Fresh Coverlet results:
-  - Line: 97.00%-97.06% (3528-3530/3637)
-  - Branch: 93.45%-93.54% (1056-1057/1130)
-  - Method: 97.71% (341/349)
+  - Line: 97.46% (2350/2411)
+  - Branch: 93.10% (1080/1160)
+  - Method: 90.37% (319/353)
 
 ### Future Test Work
 

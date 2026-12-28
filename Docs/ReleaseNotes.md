@@ -5,8 +5,8 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.00--97.06%25%20line%20%7C%2093.45--93.54%25%20branch%20%7C%2097.71%25%20method-brightgreen)](../master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9116%2F9116%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.46%25%20line%20%7C%2093.10%25%20branch%20%7C%2090.37%25%20method-brightgreen)](Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9140%2F9140%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
 [![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
@@ -20,7 +20,7 @@
 
 ## Licensing
 
-Beginning with this release, MultiMap is dual-licensed so downstream users may select either the MIT License or the Apache License 2.0. The NuGet package declares `MIT OR Apache-2.0`. See [LICENSE-MIT.md](../LICENSE-MIT.md) and [LICENSE-APACHE.md](../LICENSE-APACHE.md).
+Beginning with this release, MultiMap is dual-licensed so downstream users may select either the MIT License or the Apache License 2.0. The NuGet package declares `MIT OR Apache-2.0`. See [LICENSE-MIT](../LICENSE-MIT) and [LICENSE-APACHE](../LICENSE-APACHE).
 
 A **.NET** library providing various multimap implementations — collections that associate each generic key with one or more generic values.
 Includes _**list-based**_, _**set-based**_, _**sorted**_, _**concurrent**_, _**reader-writer locked**_, and _**async**_ variants with set-like extension methods.
@@ -29,6 +29,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 ## Table of Contents
 
 - [Release Notes](#release-notes)
+  - [4.1.0](#410)
   - [4.0.1](#401)
   - [4.0.0](#400)
   - [3.3.0](#330)
@@ -56,11 +57,31 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 
 ## Release Notes
 
+### 4.1.0
+
+**Set-Algebra API**
+
+- Added synchronous read-only set-query overloads for `IReadOnlyMultiMap`: `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, and `SetEquals`.
+- Added asynchronous read-only set-query overloads for `IReadOnlyMultiMapAsync`: `IsSubsetOfAsync`, `IsSupersetOfAsync`, `OverlapsAsync`, and `SetEqualsAsync`.
+- Preserved existing mutable and concrete set-operation extension methods; mutating operations continue to support read-only operands where applicable.
+- Set-algebra methods define snapshot/atomicity behavior according to the implementation and cancellation behavior according to the async API documentation.
+
+**Benchmarks and Tests**
+
+- Added 16 interface-dispatched set-algebra benchmarks (8 synchronous and 8 asynchronous).
+- Added focused interface-contract and read-only-operand unit tests.
+- Revalidation: **2,285 tests per TFM**, **9,140 matrix executions**, zero failures and skips.
+- Coverlet: **97.46% line**, **93.10% branch**, and **90.37% method** coverage across the final reports.
+
+**Licensing**
+
+- MultiMap remains dual-licensed under MIT OR Apache-2.0. Downstream users may select [LICENSE-MIT](../LICENSE-MIT) or [LICENSE-APACHE](../LICENSE-APACHE).
+
 ### 4.0.1
 
 **Licensing**
 
-- MultiMap is now dual-licensed under MIT OR Apache-2.0. Downstream users may select either [LICENSE-MIT.md](../LICENSE-MIT.md) or [LICENSE-APACHE.md](../LICENSE-APACHE.md).
+- MultiMap is now dual-licensed under MIT OR Apache-2.0. Downstream users may select either [LICENSE-MIT](../LICENSE-MIT) or [LICENSE-APACHE](../LICENSE-APACHE).
 
 
 ### 4.0.0

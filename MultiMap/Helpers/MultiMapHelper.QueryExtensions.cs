@@ -4,6 +4,144 @@ namespace MultiMap.Helpers;
 
 public static partial class MultiMapHelper
 {
+    // ── IReadOnlyMultiMap<TKey, TValue> query operations ────────────────────
+
+    /// <summary>Determines whether every key-value pair in <paramref name="target"/> exists in <paramref name="other"/>.</summary>
+    public static bool IsSubsetOf<TKey, TValue>(this IReadOnlyMultiMap<TKey, TValue> target, IReadOnlyMultiMap<TKey, TValue> other)
+        where TKey : notnull
+        where TValue : notnull
+    {
+        ArgumentNullException.ThrowIfNull(target, nameof(target));
+        ArgumentNullException.ThrowIfNull(other, nameof(other));
+
+        foreach (var kvp in target)
+        {
+            if (!other.Contains(kvp.Key, kvp.Value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Determines whether every key-value pair in <paramref name="other"/> exists in <paramref name="target"/>.</summary>
+    public static bool IsSupersetOf<TKey, TValue>(this IReadOnlyMultiMap<TKey, TValue> target, IReadOnlyMultiMap<TKey, TValue> other)
+        where TKey : notnull
+        where TValue : notnull
+    {
+        ArgumentNullException.ThrowIfNull(target, nameof(target));
+        ArgumentNullException.ThrowIfNull(other, nameof(other));
+        return other.IsSubsetOf(target);
+    }
+
+    /// <summary>Determines whether <paramref name="target"/> and <paramref name="other"/> share at least one key-value pair.</summary>
+    public static bool Overlaps<TKey, TValue>(this IReadOnlyMultiMap<TKey, TValue> target, IReadOnlyMultiMap<TKey, TValue> other)
+        where TKey : notnull
+        where TValue : notnull
+    {
+        ArgumentNullException.ThrowIfNull(target, nameof(target));
+        ArgumentNullException.ThrowIfNull(other, nameof(other));
+
+        foreach (var kvp in target)
+        {
+            if (other.Contains(kvp.Key, kvp.Value))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Determines whether <paramref name="target"/> and <paramref name="other"/> contain exactly the same key-value pairs.</summary>
+    public static bool SetEquals<TKey, TValue>(this IReadOnlyMultiMap<TKey, TValue> target, IReadOnlyMultiMap<TKey, TValue> other)
+        where TKey : notnull
+        where TValue : notnull
+    {
+        ArgumentNullException.ThrowIfNull(target, nameof(target));
+        ArgumentNullException.ThrowIfNull(other, nameof(other));
+
+        return target.IsSubsetOf(other) && other.IsSubsetOf(target);
+    }
+
+    // ── IReadOnlyMultiMapAsync<TKey, TValue> query operations ───────────────
+
+    /// <summary>Asynchronously determines whether every key-value pair in <paramref name="target"/> exists in <paramref name="other"/>.</summary>
+    public static async Task<bool> IsSubsetOfAsync<TKey, TValue>(this IReadOnlyMultiMapAsync<TKey, TValue> target, IReadOnlyMultiMapAsync<TKey, TValue> other, CancellationToken cancellationToken = default)
+        where TKey : notnull
+        where TValue : notnull
+    {
+        ArgumentNullException.ThrowIfNull(target, nameof(target));
+        ArgumentNullException.ThrowIfNull(other, nameof(other));
+
+        if (ReferenceEquals(target, other))
+        {
+            return true;
+        }
+
+        await foreach (var kvp in target.WithCancellation(cancellationToken).ConfigureAwait(false))
+        {
+            if (!await other.ContainsAsync(kvp.Key, kvp.Value, cancellationToken).ConfigureAwait(false))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Asynchronously determines whether every key-value pair in <paramref name="other"/> exists in <paramref name="target"/>.</summary>
+    public static async Task<bool> IsSupersetOfAsync<TKey, TValue>(this IReadOnlyMultiMapAsync<TKey, TValue> target, IReadOnlyMultiMapAsync<TKey, TValue> other, CancellationToken cancellationToken = default)
+        where TKey : notnull
+        where TValue : notnull
+    {
+        ArgumentNullException.ThrowIfNull(target, nameof(target));
+        ArgumentNullException.ThrowIfNull(other, nameof(other));
+        return await other.IsSubsetOfAsync(target, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Asynchronously determines whether <paramref name="target"/> and <paramref name="other"/> share at least one key-value pair.</summary>
+    public static async Task<bool> OverlapsAsync<TKey, TValue>(this IReadOnlyMultiMapAsync<TKey, TValue> target, IReadOnlyMultiMapAsync<TKey, TValue> other, CancellationToken cancellationToken = default)
+        where TKey : notnull
+        where TValue : notnull
+    {
+        ArgumentNullException.ThrowIfNull(target, nameof(target));
+        ArgumentNullException.ThrowIfNull(other, nameof(other));
+
+        await foreach (var kvp in target.WithCancellation(cancellationToken).ConfigureAwait(false))
+        {
+            if (await other.ContainsAsync(kvp.Key, kvp.Value, cancellationToken).ConfigureAwait(false))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Asynchronously determines whether <paramref name="target"/> and <paramref name="other"/> contain exactly the same key-value pairs.</summary>
+    public static async Task<bool> SetEqualsAsync<TKey, TValue>(this IReadOnlyMultiMapAsync<TKey, TValue> target, IReadOnlyMultiMapAsync<TKey, TValue> other, CancellationToken cancellationToken = default)
+        where TKey : notnull
+        where TValue : notnull
+    {
+        ArgumentNullException.ThrowIfNull(target, nameof(target));
+        ArgumentNullException.ThrowIfNull(other, nameof(other));
+
+        if (ReferenceEquals(target, other))
+        {
+            return true;
+        }
+
+        if (await target.GetCountAsync(cancellationToken).ConfigureAwait(false) != await other.GetCountAsync(cancellationToken).ConfigureAwait(false) ||
+            await target.GetKeyCountAsync(cancellationToken).ConfigureAwait(false) != await other.GetKeyCountAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        return await target.IsSubsetOfAsync(other, cancellationToken).ConfigureAwait(false);
+    }
+
     // ── IMultiMap<TKey, TValue> query operations ────────────────────────────
 
     /// <summary>

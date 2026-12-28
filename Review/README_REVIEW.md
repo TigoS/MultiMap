@@ -1,9 +1,9 @@
 # MultiMap Solution Review - Publishing Index
 
-> **State Sync: 2026-12-27** — Package **4.0.0**. The test matrix contains 2,279 tests per target framework (9,116 matrix executions); coverage and benchmark artifacts retain their earlier dated evidence.
+> **State Sync: 2026-12-27** — Package **4.1.0**. The test matrix contains 2,285 tests per target framework (9,140 matrix executions); 4.1.0 set-algebra benchmarks and Coverlet evidence are included.
 
 **Solution:** MultiMap (`net11.0`, `net10.0`, `net9.0`, `net8.0`)  
-**Licensing:** MultiMap is dual-licensed under MIT OR Apache-2.0; downstream users may select either [LICENSE-MIT.md](../LICENSE-MIT.md) or [LICENSE-APACHE.md](../LICENSE-APACHE.md).
+**Licensing:** MultiMap is dual-licensed under MIT OR Apache-2.0; downstream users may select either [LICENSE-MIT](../LICENSE-MIT) or [LICENSE-APACHE](../LICENSE-APACHE).
 **Status:** Mature 4.0 repository review; production suitability remains deployment-specific
 
 ## Document Map
@@ -32,12 +32,12 @@ Page counts use 250 words per publishing page. Reading times use 200 words per m
 
 | Area | Current state |
 |---|---|
-| Package | 4.0.0 |
+| Package | 4.1.0 |
 | Public interfaces | 4: `IReadOnlyMultiMap`, `IMultiMap`, `IReadOnlyMultiMapAsync`, `IMultiMapAsync` |
 | Concrete implementations | 6: `MultiMapList`, `MultiMapSet`, `SortedMultiMap`, `ConcurrentMultiMap`, `MultiMapLock`, `MultiMapAsync` |
 | Target frameworks | `net11.0`, `net10.0`, `net9.0`, `net8.0` |
-| Tests | 2,279 per TFM; 9,116 matrix executions; 0 failures; 0 skips |
-| Coverage | Line 97.00%-97.06%; branch 93.45%-93.54%; method 97.71% |
+| Tests | 2,285 per TFM; 9,140 matrix executions; 0 failures; 0 skips |
+| Coverage | Line 97.46%; branch 93.10%; method 90.37% |
 | Benchmarks | 237/237 completed; BenchmarkDotNet 0.15.8 ShortRun |
 | Release build | 0 warnings; 0 errors |
 | Static analysis | 2,016 Roslyn informational findings, all outside the production `MultiMap` project |
