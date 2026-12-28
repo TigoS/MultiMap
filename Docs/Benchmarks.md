@@ -5,8 +5,8 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.00--97.06%25%20line%20%7C%2093.45--93.54%25%20branch%20%7C%2097.71%25%20method-brightgreen)](../master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9116%2F9116%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.46%25%20line%20%7C%2093.10%25%20branch%20%7C%2090.37%25%20method-brightgreen)](Testing.md#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9140%2F9140%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
 [![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
@@ -36,14 +36,14 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 
 ## Benchmark Environment
 
-All **237 benchmark cases** were run on 2026-12-10 in separate chunks with BenchmarkDotNet **v0.15.8**, `ShortRun` (3 warmups, 3 iterations), on Windows 11, a 13th Gen Intel Core i9-13900H (20 logical / 14 physical cores), .NET SDK **11.0.101**, and .NET runtime **10.0.16** with RyuJIT x86-64-v3. Timing values are hardware-sensitive means, not performance guarantees.
+All **237 historical benchmark cases** were run on 2026-12-10 in separate chunks with BenchmarkDotNet **v0.15.8**, `ShortRun` (3 warmups, 3 iterations), on Windows 11, a 13th Gen Intel Core i9-13900H (20 logical / 14 physical cores), .NET SDK **11.0.101**, and .NET runtime **10.0.16** with RyuJIT x86-64-v3. Timing values are hardware-sensitive means, not performance guarantees.
 
 ## Suite Structure
 
 | Suite | Cases | Coverage |
 |---|---:|---|
-| `MultiMapBenchmarks` | 153 | CRUD, lookup, range operations, `Values`, indexing, set operations, queries, enumeration, and edge cases across the four base-derived implementations |
-| `MultiMapAsyncBenchmarks` | 37 | Async mutations, retrieval, set operations, queries, cancellation-compatible APIs, and edge cases |
+| `MultiMapBenchmarks` | 161 | CRUD, lookup, range operations, `Values`, indexing, set operations, queries, interface-dispatched set algebra, enumeration, and edge cases across the four base-derived implementations |
+| `MultiMapAsyncBenchmarks` | 45 | Async mutations, retrieval, set operations, read-only/asynchronous set algebra, queries, cancellation-compatible APIs, and edge cases |
 | `MultiMapLockBenchmarks` | 38 | Reader-writer locked operations, set operations, retrieval, enumeration, and edge cases |
 | `SourceGeneratorBenchmarks` | 5 | LINQ versus struct value enumeration and generated comparable behavior |
 | `RemoveRangeRegressionBenchmarks` | 4 | Item-by-item and batched removals at 100 and 1,000 pairs |
@@ -99,6 +99,34 @@ Representative means for the 1,000-pair set workloads:
 | **SetEquals** | 103.61 µs* | 173.37 µs | 558.26 µs | 83.18 µs | 127.86 µs |
 
 \* The four starred values use the shared `MultiMapHelper` benchmark as representative sync extension timings.
+
+### 4.1.0 Interface Set-Algebra Benchmarks
+
+The 16 interface-dispatched benchmarks were run on 2026-12-27 with BenchmarkDotNet 0.15.8 `ShortRun` (3 iterations) on .NET 10.0.16 / .NET SDK 11.0.101.
+
+| Synchronous interface operation | Mean |
+|---|---:|
+| `Union` | 145.79 µs |
+| `Intersect` | 158.15 µs |
+| `ExceptWith` | 149.80 µs |
+| `SymmetricExceptWith` | 187.31 µs |
+| `IsSubsetOf` | 100.86 µs |
+| `IsSupersetOf` | 112.38 µs |
+| `Overlaps` | 82.10 µs |
+| `SetEquals` | 104.77 µs |
+
+| Asynchronous interface operation | Mean |
+|---|---:|
+| `UnionAsync` | 142.6 µs |
+| `IntersectAsync` | 202.0 µs |
+| `ExceptWithAsync` | 164.5 µs |
+| `SymmetricExceptWithAsync` | 173.0 µs |
+| `IsSubsetOfAsync` | 393.3 µs |
+| `IsSupersetOfAsync` | 441.8 µs |
+| `OverlapsAsync` | 195.7 µs |
+| `SetEqualsAsync` | 368.8 µs |
+
+These values measure interface-dispatched/read-only-operand set algebra over the documented 1,000-pair benchmark shape. They complement, rather than replace, the 237-case historical baseline above.
 
 ## Microbenchmarks
 

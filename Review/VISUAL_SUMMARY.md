@@ -1,6 +1,6 @@
 # MultiMap Solution Review - Visual Summary
 
-> **State Sync: 2026-12-27** — Package **4.0.0**; static-analysis, Nullable-safety, and duplication evidence refreshed.
+> **State Sync: 2026-12-27** — Package **4.1.0**; static-analysis, Nullable-safety, and duplication evidence refreshed.
 
 ## Publishing Navigation
 
@@ -19,15 +19,15 @@ Page counts use 250 words per publishing page. Reading times use 200 words per m
 ## Repository Shape
 
 ```
-MultiMap 4.0.0
+MultiMap 4.1.0
 ├── 4 public interfaces
 ├── 6 concrete implementations
 ├── net11.0 / net10.0 / net9.0 / net8.0
-├── 2,279 tests per TFM
+├── 2,285 tests per TFM
 └── 237 BenchmarkDotNet cases
 Status: 4.0.0 repository state reviewed; deployment readiness is environment-specific
 Language: C# 14 | Framework: .NET 11/10/9/8
-Coverage (per-TFM range): 97.00%-97.06% line | 93.45%-93.54% branch | 97.71% method
+Coverage: 97.46% line | 93.10% branch | 90.37% method
 ```
 
 ---
@@ -72,12 +72,12 @@ MultiMapAsync      async reader-writer protocol
 ## Validation Matrix
 
 ```
-net11.0  2,279 tests  ✅ 0 failures  ✅ 0 skips
-net10.0  2,279 tests  ✅ 0 failures  ✅ 0 skips
-net9.0   2,279 tests  ✅ 0 failures  ✅ 0 skips
-net8.0   2,279 tests  ✅ 0 failures  ✅ 0 skips
+net11.0  2,285 tests  ✅ 0 failures  ✅ 0 skips
+net10.0  2,285 tests  ✅ 0 failures  ✅ 0 skips
+net9.0   2,285 tests  ✅ 0 failures  ✅ 0 skips
+net8.0   2,285 tests  ✅ 0 failures  ✅ 0 skips
 ------------------------------------------------
-Matrix   9,116 executions
+Matrix   9,140 executions
 ```
 
 ## Static Analysis & Duplication
@@ -102,9 +102,9 @@ Largest Roslyn clusters:
 ## Fresh Coverage
 
 ```
-Line:   97.00%-97.06%   3528-3530/3637
-Branch: 93.45%-93.54%   1056-1057/1130
-Method: 97.71%          341/349
+Line:   97.46%   2350/2411
+Branch: 93.10%   1080/1160
+Method: 90.37%   319/353
 ```
 
 ## Benchmark Environment
@@ -170,7 +170,7 @@ MultiMap stands alone as the most feature-complete, performant, and well-tested 
 | Feature Category | MultiMap 4.0 | Comparable Alternatives |
 |---|---|---|
 | 🧩 Multiple implementations | ✅ 6 variants: list, set, sorted, concurrent, reader-writer lock, and async | ⚠️ DotNet.MultiMap: 2; Anvoker.Maps: 3; others: 1 or list-only |
-| 🧪 Test coverage | ✅ 97.00–97.06% line coverage; 9,116 matrix executions | ⚠️ Anvoker.Maps has a heavy suite; published coverage for other alternatives is generally unavailable |
+| 🧪 Test coverage | ✅ 97.46% line coverage; 9,140 matrix executions | ⚠️ Anvoker.Maps has a heavy suite; published coverage for other alternatives is generally unavailable |
 | 📦 Zero dependencies | ✅ Yes; BCL only | ✅ Most competitors also use no external runtime dependencies |
 | 🧱 Modern .NET support | ✅ .NET 11, 10, 9, and 8 | ⚠️ Most alternatives target .NET Standard 2.0 or older frameworks |
 | ⚡ Async support | ✅ Native `IMultiMapAsync<TKey, TValue>` implementation | ❌ No comparable native async multimap API found |
@@ -204,7 +204,7 @@ MultiMap stands alone as the most feature-complete, performant, and well-tested 
 1. **Scenario Coverage** — 6 implementations (list, set, sorted, concurrent, reader-writer, async) vs. competitors' 1–3
    - Developers choose the right trade-off; not one-size-fits-all
 
-2. **Test Validation** — 9,116 matrix-executed tests (net11/net10/net9/net8) with 97% coverage
+2. **Test Validation** — 9,140 matrix-executed tests (net11/net10/net9/net8) with 97.46% line coverage
    - Competitors lack published test suites at this scale
 
 3. **Modern Async First-Class** — `IMultiMapAsync<TKey, TValue>` as a full implementation
@@ -252,7 +252,7 @@ MultiMap stands alone as the most feature-complete, performant, and well-tested 
 
 **For general .NET multimap use cases: MultiMap 4.0 is the clear choice.**
 - **Coverage**: 6 variants eliminate "wrong implementation picked" problem
-- **Quality**: 97% coverage, 9,116 tests, active maintenance (2026-12-11)
+- **Quality**: 97.46% line coverage, 9,140 tests, active maintenance (2026-12-27)
 - **Performance**: Benchmarks published; developers make informed picks
 - **Async**: Unique first-class support for async reader-writer workloads
 - **Future-proof**: .NET 11 ready, C# 14, trimmable with potential source generators
@@ -262,8 +262,8 @@ MultiMap stands alone as the most feature-complete, performant, and well-tested 
 ## Quality Assurance Checklist
 
 ### Currently Met
-- [x] 9,116/9,116 tests passing
-- [x] 97.00%-97.06% line coverage range
+- [x] 9,140/9,140 tests passing
+- [x] 97.46% line coverage
 - [x] No external dependencies
 - [x] Modern C# patterns (C# 14, nullable refs)
 - [x] Independent Nullable audit: 63 nullable type declarations, 22 null-forgiving expressions, 2 `NotNull` contracts, 0 suppressions
@@ -312,8 +312,8 @@ MultiMap stands alone as the most feature-complete, performant, and well-tested 
 | 4 public interface hierarchy | Optional CI benchmark-regression gates |
 | 6 concrete implementations | Optional deeper allocation profiling |
 | net11/net10/net9/net8 targets | Optional observability integrations |
-| 9,116 successful matrix executions | Future framework-policy decisions |
-| Fresh 97.00-97.06/93.45-93.54/97.71 coverage | Additional source of future edge-case tests |
+| 9,140 successful matrix executions | Future framework-policy decisions |
+| Fresh 97.46/93.10/90.37 coverage | Additional source of future edge-case tests |
 | 237 benchmark cases completed | No performance claim beyond recorded benchmark execution |
 | 0 build warnings/errors and 0 production analyzer findings | Optional test/benchmark analyzer cleanup by evidence |
 | 13.55% production window coverage at >=12-line windows | Optional behavior-preserving extraction of repeated protocol/set blocks |

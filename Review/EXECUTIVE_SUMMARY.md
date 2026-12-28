@@ -1,6 +1,6 @@
 # MultiMap Solution Review: Executive Summary
 
-> **State Sync: 2026-12-27** — Package **4.0.0**; static-analysis, Nullable-safety, and duplication audits included.
+> **State Sync: 2026-12-27** — Package **4.1.0**; set-algebra API, 4.1.0 benchmarks, Coverlet, static-analysis, Nullable-safety, and duplication evidence included.
 
 **Status:** Current 4.0 repository state reviewed; production suitability is deployment-specific
 **Targets:** net11, net10, net9, net8
@@ -14,7 +14,7 @@
 | Category | Rating | Notes |
 |----------|--------|-------|
 | **Code Quality** | ⭐⭐⭐⭐⭐ | Excellent patterns, nullable refs, SOLID principles |
-| **Testing** | ⭐⭐⭐⭐⭐ | 9,116 matrix test executions (2,279 per TFM), comprehensive coverage, stress tests, FsCheck properties |
+| **Testing** | ⭐⭐⭐⭐⭐ | 9,140 matrix test executions (2,285 per TFM), comprehensive coverage, stress tests, FsCheck properties |
 | **Documentation** | ⭐⭐⭐⭐⭐ | Strong README, testing, benchmarks, usage patterns, migration guide, implementation guide, release notes & ADR documentation |
 | **Architecture** | ⭐⭐⭐⭐⭐ | Clean interfaces, proper abstractions, no unnecessary complexity |
 | **Performance** | ⭐⭐⭐⭐⭐ | Well-optimized; benchmarked; Span-based variants |
@@ -30,10 +30,10 @@
 
 | Metric | Value | Benchmark | Status |
 |--------|-------|-----------|--------|
-| Test Coverage (Lines) | 97.00%-97.06% (3528-3530/3637) | ≥ 80% | ✅ Excellent |
-| Test Coverage (Branch) | 93.45%-93.54% (1056-1057/1130) | ≥ 70% | ✅ Excellent |
-| Test Coverage (Method) | 97.71% (341/349) | ≥ 85% | ✅ Excellent |
-| Tests Passing | 9,116/9,116 across four TFMs | 100% | ✅ Perfect |
+| Test Coverage (Lines) | 97.46% (2350/2411) | ≥ 80% | ✅ Excellent |
+| Test Coverage (Branch) | 93.10% (1080/1160) | ≥ 70% | ✅ Excellent |
+| Test Coverage (Method) | 90.37% (319/353) | ≥ 85% | ✅ Excellent |
+| Tests Passing | 9,140/9,140 across four TFMs | 100% | ✅ Perfect |
 | Benchmarks | 237 cases reported (2026-12-10) | 153+37+38+5+4 | ✅ Complete |
 | Static Analysis | 0 build warnings/errors; 2,016 Roslyn info diagnostics in test/benchmark projects, 0 production-project diagnostics | Independent .NET build + `dotnet format` analyzer audit | ⚠️ Informational backlog |
 | Code Duplication | 642 of 4,739 production normalized window positions in repeated >=12-line windows (13.55%) | Exact normalized 12-line window audit | ⚠️ Quantified review finding |
@@ -58,7 +58,7 @@
 ### Strengths
 
 1. **No Critical Functional Issue Identified in This Review Scope**
-   - Clean compilation, all 9,116 matrix executions pass
+   - Clean compilation, all 9,140 matrix executions pass
    - Quantified Nullable audit completed: 63 nullable type declarations, 22 null-forgiving expressions, 2 `NotNull` flow contracts, and 0 suppression directives; no compiler nullable warnings in production
    - Independent critical-issue review found two medium items: a corrected `ConcurrentMultiMap.KeyCount` documentation claim and a remaining disposal/in-flight-operation caveat for synchronized maps
 
@@ -115,12 +115,12 @@ This review includes four detailed documents:
 
 ## Implemented 4.0 State
 
-- Package and assembly state are at 4.0.0.
+- Package and assembly state are at 4.1.0.
 - `IReadOnlyMultiMap`, `IMultiMap`, `IReadOnlyMultiMapAsync`, and `IMultiMapAsync` are the four public interfaces.
 - `MultiMapList`, `MultiMapSet`, `SortedMultiMap`, `ConcurrentMultiMap`, `MultiMapLock`, and `MultiMapAsync` are the six concrete implementations.
 - The library targets net11.0, net10.0, net9.0, and net8.0.
-- The current test matrix contains 2,279 tests per TFM and 9,116 executions with no failures or skips.
-- Fresh Coverlet measurements are 97.00%-97.06% line, 93.45%-93.54% branch, and 97.71% method coverage.
+- The current test matrix contains 2,285 tests per TFM and 9,140 executions with no failures or skips.
+- Fresh Coverlet measurements are 97.46% line, 93.10% branch, and 90.37% method coverage.
 - All 237 benchmark cases completed under BenchmarkDotNet 0.15.8 ShortRun on .NET 10.0.16 / SDK 11.0.101.
 - `IReadOnlySimpleMultiMap`, `ISimpleMultiMap`, and `SimpleMultiMap` are obsolete and removed.
 
@@ -167,7 +167,7 @@ No 4.0 release blocker is claimed by this review. The principal forward risks ar
 **Why MultiMap stands out:**
 
 1. **6 implementations, not 1** — Users choose their performance/feature trade-off
-2. **Exceptional test coverage** — 97.00%-97.06% per-TFM line coverage (not typical for collection libraries)
+2. **Exceptional test coverage** — 97.46% line coverage (not typical for collection libraries)
 3. **Clean async support** — Unlike Dictionary or similar classes
 4. **Reader-writer coordination** — `MultiMapLock` uses `ReaderWriterLockSlim`; scheduling fairness is not guaranteed or claimed by this review
 5. **Zero external dependencies** — Entirely BCL-based

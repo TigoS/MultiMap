@@ -5,8 +5,8 @@
 [![C# 14](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![NuGet](https://img.shields.io/nuget/v/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MultiMap.svg)](https://www.nuget.org/packages/MultiMap/)
-[![Coverage](https://img.shields.io/badge/coverage-97.00--97.06%25%20line%20%7C%2093.45--93.54%25%20branch%20%7C%2097.71%25%20method-brightgreen)](../master/Docs/Testing.md#code-coverage-coverlet)
-[![Build](https://img.shields.io/badge/tests-9116%2F9116%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-97.46%25%20line%20%7C%2093.10%25%20branch%20%7C%2090.37%25%20method-brightgreen)](#code-coverage-coverlet)
+[![Build](https://img.shields.io/badge/tests-9140%2F9140%20passing-success)](https://github.com/TigoS/MultiMap/actions/workflows/ci.yml)
 
 [![Roslyn](https://img.shields.io/badge/Microsoft.CodeAnalysis.CSharp-v5.12.0-blue)](https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp)
 [![BenchmarkDotNet](https://img.shields.io/badge/BenchmarkDotNet-v0.15.8-blue)](https://benchmarkdotnet.org/)
@@ -30,7 +30,7 @@ Targets **.NET 11**, **.NET 10**, **.NET 9**, and **.NET 8**.
 
 ## Testing
 
-The library includes **9,116 unit-test executions** written with **NUnit 5**, running on **net11.0**, **net10.0**, **net9.0**, and **net8.0** (**2,279 per framework**). The 2026-12-11 revalidation completed with zero failures and zero skipped tests.
+The library includes **9,140 unit-test executions** written with **NUnit 5**, running on **net11.0**, **net10.0**, **net9.0**, and **net8.0** (**2,285 per framework**). The 4.1.0 Coverlet revalidation completed with zero failures and zero skipped tests.
 
 ```shell
 dotnet test MultiMap.Tests/MultiMap.Tests.csproj --configuration Release
@@ -62,17 +62,17 @@ Code coverage is collected with **Coverlet** (`coverlet.collector`) during `dotn
 dotnet test MultiMap.Tests/MultiMap.Tests.csproj --configuration Release --collect:"XPlat Code Coverage"
 ```
 
-The 2026-12-11 per-target runs produced **97.00%-97.06% line coverage** (**3,528-3,530 of 3,637 lines**), **93.45%-93.54% branch coverage** (**1,056-1,057 of 1,130 branches**), and **97.71% method coverage** (**341 of 349 methods**) across the four target frameworks. `net11.0` reported the upper end; `net10.0`, `net9.0`, and `net8.0` reported the lower end.
+The 2026-12-27 4.1.0 run produced **97.46% line coverage** (**2,350 of 2,411 lines**), **93.10% branch coverage** (**1,080 of 1,160 branches**), and **90.37% method coverage** (**319 of 353 methods**) across each final Coverlet report.
 
-See [📄 Generated Testing Summary](GeneratedTestingSummary.md) for the concise measured summary. The source Cobertura files are generated artifacts and are not tracked in the repository.
+See [📄 Generated Testing Summary](GeneratedTestingSummary.md) for the concise measured summary. The source Cobertura files are generated test artifacts.
 
-#### Summary (separate TFM runs, 2026-12-11)
+#### Summary (4.1.0 Coverlet matrix)
 
-| Metric | Observed range | Rating |
+| Metric | Observed value | Rating |
 |---|---|---|
-| **Line coverage** | **97.00%-97.06%** (3,528-3,530 / 3,637) | ⭐⭐⭐⭐⭐ |
-| **Branch coverage** | **93.45%-93.54%** (1,056-1,057 / 1,130) | ⭐⭐⭐⭐⭐ |
-| **Method coverage** | **97.71%** (341 / 349) | ⭐⭐⭐⭐⭐ |
+| **Line coverage** | **97.46%** (2,350 / 2,411) | ⭐⭐⭐⭐⭐ |
+| **Branch coverage** | **93.10%** (1,080 / 1,160) | ⭐⭐⭐⭐⭐ |
+| **Method coverage** | **90.37%** (319 / 353) | ⭐⭐⭐⭐⭐ |
 
 Coverage reports contain compiler-generated async state-machine/helper classes; the remaining uncovered methods are concentrated in slow-path async and synchronization branches.
 
@@ -91,7 +91,8 @@ Coverage reports contain compiler-generated async state-machine/helper classes; 
 
 > **Notes:**
 > - The 2026-12-11 Coverlet runs cover **3,528-3,530 of 3,637 lines**, **1,056-1,057 of 1,130 branches**, and **341 of 349 methods**, depending on TFM.
-> - The matrix reports **2,279/2,279 tests** passing on each TFM and **9,116 executions** total.
+> - The matrix reports **2,285/2,285 tests** passing on each TFM and **9,140 executions** total.
+
 > - Remaining misses are concentrated in slow-path async implementations and defensive/concurrency branches; no functional gap is indicated by the current suite.
 
 Targeted regression groups cover constructor/comparer overloads, hash and equality branches, `ConcurrentSet` public surfaces, async general-interface paths, disposed-state guards, count/key/value mismatch branches, and concurrent remove/add stress.
@@ -116,7 +117,7 @@ Targeted regression groups cover constructor/comparer overloads, hash and equali
 
 | | |
 |---|---|
-| **Total** | **2,279 tests × 4 TFMs = 9,116 executions** |
+| **Total** | **2,285 tests × 4 TFMs = 9,140 executions** |
 
 ### Test Categories
 
@@ -138,7 +139,8 @@ The separate `BenchmarkSuite` project retains an item-by-item versus batched `Re
 
 ### Current Coverage Distribution
 
-The 2,279-test per-framework suite is organized by implementation, shared base contract, helper extensions, property tests, source generation, concurrency, cancellation, constructors, equality, and defensive branches. The removal of the legacy simplified API also removed its dedicated fixtures; the suite now tests only the six shipped implementations and four public interfaces.
+The 2,285-test per-framework suite is organized by implementation, shared base contract, helper extensions, read-only set-algebra overloads, property tests, source generation, concurrency, cancellation, constructors, equality, and defensive branches.
+The removal of the legacy simplified API also removed its dedicated fixtures; the suite now tests only the six shipped implementations and four public interfaces.
 
 Primary execution groups:
 
@@ -149,6 +151,6 @@ Primary execution groups:
 - Boundary conditions, equality/hash semantics, cancellation, disposal, stress, and concurrency
 - FsCheck property invariants and Roslyn source-generator behavior
 
-**Matrix total:** 2,279 tests × 4 TFMs = **9,116 passing executions**.
+**Matrix total:** 2,285 tests × 4 TFMs = **9,140 passing executions**.
 
-The coverage baseline is strong, but the remaining misses identify future-value tests rather than known functional defects: generated async slow-path methods, async copy/get-or-add slow paths, and selected concurrency/guard branches.
+The 4.1.0 Coverlet baseline is **97.46% line coverage** (2350/2411), **93.10% branch coverage** (1080/1160), and **90.37% method coverage** (319/353). Remaining misses identify future-value tests rather than known functional defects: generated async slow-path methods, async copy/get-or-add slow paths, and selected concurrency/guard branches.
